@@ -229,8 +229,10 @@ function closeDrawer(){$('veil').classList.remove('on');$('drawer').classList.re
 
 function askStatus(o,s){
   $('mTitle').textContent='Change #'+o.order+' to “'+s+'”?';
-  const noMail=idx(s)===0;
-  $('mText').textContent=noMail?'There is no email for this status.':'This sends '+String(o.customer).split(' ')[0]+' the “'+s+'” email, the same as changing it in the sheet.';
+  const noMail=idx(s)===0,first=String(o.customer).split(' ')[0];
+  const isQuote=idx(s)===1,noPrice=o.price===''||o.price==null||!Number(o.price);
+  if(isQuote&&noPrice){toast('Add a price below and tap Save changes, then set it to “'+s+'”.',true);return}
+  $('mText').textContent=noMail?'There is no email for this status.':isQuote?'This emails '+first+' a quote for '+money(total(o))+' (including the 3% fee), the same as changing it in the sheet.':'This sends '+first+' the “'+s+'” email, the same as changing it in the sheet.';
   $('mEmailWrap').style.display=noMail?'none':'flex';$('mEmail').checked=true;
   $('modal').classList.add('on');
   $('mNo').onclick=()=>$('modal').classList.remove('on');
@@ -245,7 +247,7 @@ function newOrder(){
   <div class="f" style="margin-top:14px">${field('customer','Customer *','')}${field('contact','Phone','','tel')}${field('email','Email','','email','full')}
   ${field('glove','Glove','')}${field('service','Service','')}${field('price','Price ($)','','number')}
   ${DATA.hasRush?field('rush','Rush fee ($)','','number'):'<span></span>'}
-  <label>Starting status<select id="e_status">${DATA.statuses.map((s,k)=>`<option${k===1?' selected':''}>${esc(s)}</option>`).join('')}</select></label>
+  <label>Starting status<select id="e_status">${DATA.statuses.map((s,k)=>`<option${k===0?' selected':''}>${esc(s)}</option>`).join('')}</select></label>
   <label>Payment method<select id="e_payment"><option></option><option>Venmo</option><option>Cash</option><option>Card</option></select></label>
   <label class="full">Notes<textarea id="e_notes"></textarea></label></div>
   <div class="row"><button class="btn blue" id="add">Add order</button></div>`;
