@@ -135,7 +135,8 @@ let DATA={orders:[],statuses:STATUSES,hasRush:false,fee:.03},filter='active',q='
 const money=n=>n===''||n==null||isNaN(n)?'—':'$'+Number(n).toFixed(2).replace(/\.00$/,'');
 const idx=s=>{s=String(s||'').toLowerCase();const L=DATA.statuses.map(x=>x.toLowerCase());let i=L.indexOf(s);if(i>-1)return i;
   if(/request/.test(s))return 0;if(/quote|receiv/.test(s))return 1;if(/progress/.test(s))return 2;if(/ready/.test(s))return 3;if(/complete|picked/.test(s))return 4;return -1};
-const total=o=>o.price===''?'':(Number(o.price)+Number(o.rush||0))*(1+DATA.fee);
+const feeOf=o=>typeof o.fee==='number'?o.fee:DATA.fee;
+const total=o=>o.price===''?'':Math.round((Number(o.price)+Number(o.rush||0))*(1+feeOf(o))*100)/100;
 const toast=(m,err)=>{const t=$('toast');t.textContent=m;t.className='toast on'+(err?' err':'');clearTimeout(t._h);t._h=setTimeout(()=>t.className='toast',4200)};
 const ADMIN_API='https://script.google.com/macros/s/AKfycbxWyI9LZrr1HsuH51pIZ_w52DC5x2XtDMPgoYNTnyD4CGEC85iUDrUlNjHZ5uAr04xy/exec';   // Apps Script web app URL for the admin (email automation project)
 const TK='atg-admin-token';
@@ -211,7 +212,7 @@ function openOrder(o){
     <div class="row"><button class="btn red" id="delOrder">Delete order #${esc(o.order)}</button></div></div>`;
   $('delOrder').onclick=()=>askDelete(o);
   const upd=()=>{const p=parseFloat($('e_price').value),r=DATA.hasRush?parseFloat($('e_rush').value)||0:Number(o.rush||0);
-    $('tot').innerHTML=isNaN(p)?'<span>Total</span><span>Needs a price</span>':`<span>Service</span><span>${money(p)}</span>${r?`<span>Rush</span><span>${money(r)}</span>`:''}<span>3% fee</span><span>${money((p+r)*DATA.fee)}</span><b>Total</b><b>${money((p+r)*(1+DATA.fee))}</b>`};
+    $('tot').innerHTML=isNaN(p)?'<span>Total</span><span>Needs a price</span>':`<span>Service</span><span>${money(p)}</span>${r?`<span>Rush</span><span>${money(r)}</span>`:''}${feeOf(o)?`<span>3% fee</span><span>${money((p+r)*feeOf(o))}</span>`:''}<b>Total</b><b>${money((p+r)*(1+feeOf(o)))}</b>`};
   upd();$('e_price').addEventListener('input',upd);if(DATA.hasRush)$('e_rush').addEventListener('input',upd);
   $('close').onclick=closeDrawer;
   $('save').onclick=async()=>{const b=$('save');b.disabled=true;
@@ -248,7 +249,7 @@ function askStatus(o,s){
   const noMail=idx(s)===0,first=String(o.customer).split(' ')[0];
   const isQuote=idx(s)===1,noPrice=o.price===''||o.price==null||!Number(o.price);
   if(isQuote&&noPrice){toast('Add a price below and tap Save changes, then set it to “'+s+'”.',true);return}
-  $('mText').textContent=noMail?'There is no email for this status.':isQuote?'This emails '+first+' a quote for '+money(total(o))+' (including the 3% fee), the same as changing it in the sheet.':'This sends '+first+' the “'+s+'” email, the same as changing it in the sheet.';
+  $('mText').textContent=noMail?'There is no email for this status.':isQuote?'This emails '+first+' a quote for '+money(total(o))+(feeOf(o)?' (including the 3% fee)':'')+', the same as changing it in the sheet.':'This sends '+first+' the “'+s+'” email, the same as changing it in the sheet.';
   $('mEmailWrap').hidden=noMail;$('mEmail').checked=true;
   $('modal').classList.add('on');
   $('mNo').onclick=()=>$('modal').classList.remove('on');

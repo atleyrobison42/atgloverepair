@@ -475,7 +475,7 @@ addEventListener('hashchange',route);route();
 const showOrder=(o,demo)=>{
   const k=stepOf(o.status),tot=Number(o.price||0)+Number(o.rush||0),paid=o.paid===true||/true|yes|paid/i.test(String(o.paid));
   const note=encodeURIComponent('AT Glove Repair order #'+o.order);
-  const cardTot=Math.round(tot*(1+FEE)*100)/100;
+  const cardTot=Math.round(tot*(1+(typeof o.fee==='number'?o.fee:FEE))*100)/100;
   const venmo=VENMO?`https://venmo.com/${encodeURIComponent(VENMO)}?txn=pay&amount=${cardTot.toFixed(2)}&note=${note}`:'';
   $('ores').innerHTML=`<div class="card">
     <div class="head"><h3>${esc(o.glove||'Your glove')}</h3><span class="num">Order #${esc(o.order)}</span></div>
@@ -484,7 +484,7 @@ const showOrder=(o,demo)=>{
     <div class="tot">
       <span>${esc(o.service||'Service')}</span><span class="r">${o.price!==''&&o.price!=null?esc(money(o.price)):'Quote pending'}</span>
       ${Number(o.rush)?`<span>Rush fee</span><span class="r">${esc(money(o.rush))}</span>`:''}
-      ${tot?`<span>Processing fee (3%)</span><span class="r">${esc(money(cardTot-tot))}</span>`:''}
+      ${tot&&cardTot>tot?`<span>Processing fee (3%)</span><span class="r">${esc(money(cardTot-tot))}</span>`:''}
       <span class="big">Total</span><span class="r big">${tot?esc(money(cardTot)):'—'}</span>
     </div>
     <div class="pay">${paid?'<span class="paid">Paid, thank you!</span>':tot?(venmo?`<a class="btn red" href="${esc(venmo)}">Pay ${esc(money(cardTot))} with Venmo</a>`:'<span class="paid" style="background:#f3f3f3;color:#000">Venmo link coming soon</span>')+'<small>You can also pay with cash or card at pickup.</small>':'<small>I\'ll add your total once I\'ve looked at your glove.</small>'}</div>
