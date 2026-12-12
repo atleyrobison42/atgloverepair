@@ -364,16 +364,22 @@ const $=id=>document.getElementById(id);
 
 
 const slider=c=>{
-  const t=$(c.dataset.for),items=[...t.children],dots=c.querySelector('.dots');
-  dots.innerHTML=items.map(()=>'<i></i>').join('');
-  const step=()=>items[0].getBoundingClientRect().width+parseFloat(getComputedStyle(t).columnGap||18);
-  const upd=()=>{const i=Math.round(t.scrollLeft/step());[...dots.children].forEach((d,k)=>d.classList.toggle('on',k===Math.min(i,items.length-1)));
-    c.querySelector('.pv').disabled=t.scrollLeft<4;c.querySelector('.nx').disabled=t.scrollLeft+t.clientWidth>=t.scrollWidth-4};
-  c.querySelector('.pv').addEventListener('click',()=>t.scrollBy({left:-step(),behavior:'smooth'}));
-  c.querySelector('.nx').addEventListener('click',()=>t.scrollBy({left:step(),behavior:'smooth'}));
-  t.addEventListener('scroll',()=>requestAnimationFrame(upd),{passive:true});
-  t.tabIndex=0;t.addEventListener('keydown',e=>{if(e.key==='ArrowRight'){e.preventDefault();t.scrollBy({left:step(),behavior:'smooth'})}if(e.key==='ArrowLeft'){e.preventDefault();t.scrollBy({left:-step(),behavior:'smooth'})}});
-  new ResizeObserver(upd).observe(t);upd();
+  const t=$(c.dataset.for),dots=c.querySelector('.dots'),pv=c.querySelector('.pv'),nx=c.querySelector('.nx');
+  const items=()=>[...t.children];
+  const step=()=>{const f=items()[0];return f?f.getBoundingClientRect().width+(parseFloat(getComputedStyle(t).columnGap)||12):t.clientWidth};
+  const go=d=>t.scrollBy({left:d*step(),behavior:'smooth'});
+  const upd=()=>{const n=items().length,s=step(),vis=Math.max(1,Math.round((t.clientWidth+1)/s)),pages=Math.max(1,n-vis+1),i=Math.min(pages-1,Math.round(t.scrollLeft/s));
+    if(dots.children.length!==pages)dots.innerHTML='<i></i>'.repeat(pages);
+    [...dots.children].forEach((d,k)=>d.classList.toggle('on',k===i));
+    pv.disabled=t.scrollLeft<4;nx.disabled=t.scrollLeft+t.clientWidth>=t.scrollWidth-4;c.style.visibility=pages>1?'':'hidden';
+    // pause any video that has been swiped out of view
+    for(const v of t.querySelectorAll('.vid.on')){const r=v.getBoundingClientRect(),tr=t.getBoundingClientRect();if(r.right<tr.left+20||r.left>tr.right-20){v.querySelector('video').pause();v.classList.remove('on')}}};
+  pv.addEventListener('click',()=>go(-1));nx.addEventListener('click',()=>go(1));
+  let raf=0;t.addEventListener('scroll',()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(upd)},{passive:true});
+  t.tabIndex=0;t.addEventListener('keydown',e=>{if(e.key==='ArrowRight'){e.preventDefault();go(1)}if(e.key==='ArrowLeft'){e.preventDefault();go(-1)}});
+  new ResizeObserver(upd).observe(t);
+  new MutationObserver(()=>{t.scrollLeft=0;upd()}).observe(t,{childList:true});   // videos redrawn from Instagram feed
+  upd();
 };
 const FALLBACK={"updated": "2026-12-11T21:40:31Z#6", "reels": [{"title": "POV: dugout lace repair", "posted": "2026-12-11T21:40:31Z", "link": "https://www.instagram.com/reel/Dg0tzSRhb_o/", "video": "vid/ig1.mp4", "poster": "vid/ig1.jpg"}, {"title": "Wilson A2000 full restoration", "posted": "2026-12-09T01:33:34Z", "link": "https://www.instagram.com/reel/DgtaDO_h_rc/", "video": "vid/ig2.mp4", "poster": "vid/ig2.jpg"}, {"title": "How I film my glove restorations", "posted": "2026-12-08T07:37:07Z", "link": "https://www.instagram.com/reel/Dgre5PMyW0i/", "video": "vid/ig3.mp4", "poster": "vid/ig3.jpg"}, {"title": "Every old lace has to go", "posted": "2026-12-07T23:26:25Z", "link": "https://www.instagram.com/reel/DgqmvZxTLYL/", "video": "vid/ig4.mp4", "poster": "vid/ig4.jpg"}, {"title": "Look how much dirt comes off", "posted": "2026-12-07T23:25:07Z", "link": "https://www.instagram.com/reel/DgqmlrtNqWv/", "video": "vid/ig5.mp4", "poster": "vid/ig5.jpg"}, {"title": "Sound on for these lace pulls", "posted": "2026-12-07T23:21:51Z", "link": "https://www.instagram.com/reel/DgqmNvToNrz/", "video": "vid/ig6.mp4", "poster": "vid/ig6.jpg"}]};
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
