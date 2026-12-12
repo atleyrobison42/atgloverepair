@@ -466,8 +466,8 @@ $('f').addEventListener('submit',async e=>{
 const ORDER_API=API;
 const VENMO='atgloverepair';                // your Venmo business username, without the @
 const FEE=0.03;               // 3% processing fee on all orders
-const STEPS=['Request received','Glove received','In progress','Ready for pickup','Complete'];
-const stepOf=st=>{st=String(st||'').toLowerCase();if(/request|new|quote/.test(st))return 0;if(/pick(ed)? ?up|complete|done/.test(st)&&!/ready/.test(st))return 4;if(/ready/.test(st))return 3;if(/progress|clean|lac|condition|dye|repair|work/.test(st))return 2;if(/drop|receiv|in shop|checked in/.test(st))return 1;return 0};
+const STEPS=['Request received','Quote sent','In progress','Ready for pickup','Complete'];
+const stepOf=st=>{st=String(st||'').toLowerCase();if(/request|new/.test(st))return 0;if(/pick(ed)? ?up|complete|done/.test(st)&&!/ready/.test(st))return 4;if(/ready/.test(st))return 3;if(/progress|clean|lac|condition|dye|repair|work/.test(st))return 2;if(/quote|drop|receiv|in shop|checked in/.test(st))return 1;return 0};
 const money=n=>isNaN(n)||n===''?'':'$'+Number(n).toFixed(2).replace(/\.00$/,'');
 const DEMO={order:'12345',email:'demo@example.com',customer:'Sample Customer',glove:'Wilson A2000 11.5" I-web',service:'Full Restoration',status:'In progress',price:79,rush:0,paid:false};
 const route=()=>{const om=location.hash==='#my-order';document.body.classList.toggle('ordermode',om);if(om){window.scrollTo(0,0);setTimeout(()=>$('onum').focus(),50)}else if(location.hash){const t=document.getElementById(location.hash.slice(1));if(t)t.scrollIntoView()}};
