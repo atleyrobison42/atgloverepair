@@ -285,13 +285,13 @@ input[type=file]{padding:10px;font-size:15px}
       <label>Glove and web <em>*</em><input id="glove" name="glove" placeholder="e.g. Wilson A2000, I-web, 11.5&quot;" required></label>
       <fieldset><legend>Which services are you interested in? <em style="font-style:normal;color:var(--seamInk)">*</em></legend>
         <div class="opts" id="svcs">
-          <label class="chk"><input type="checkbox" value="Full Restoration (refresh + full relace)">Full Restoration</label>
-          <label class="chk"><input type="checkbox" value="Gamer Refresh (clean, condition, tighten laces)">Gamer Refresh</label>
-          <label class="chk"><input type="checkbox" value="Lace repair">Lace repair</label>
-          <label class="chk"><input type="checkbox" value="Thumb/pinky loop replacement">Thumb &amp; pinky loops</label>
-          <label class="chk"><input type="checkbox" value="Leather repair / dye work">Leather repair / dye work</label>
-          <label class="chk"><input type="checkbox" value="Break-in">Break-in</label>
-          <label class="chk"><input type="checkbox" value="Not sure, need advice">Not sure yet</label>
+          <label class="chk"><input type="checkbox" value="Full Restoration">Full Restoration</label>
+          <label class="chk"><input type="checkbox" value="Gamer Refresh">Gamer Refresh</label>
+          <label class="chk"><input type="checkbox" value="Lace Repair">Lace repair</label>
+          <label class="chk"><input type="checkbox" value="Thumb &amp; Pinky Loops">Thumb &amp; pinky loops</label>
+          <label class="chk"><input type="checkbox" value="Leather Repair &amp; Dye Work">Leather repair / dye work</label>
+          <label class="chk"><input type="checkbox" value="Break-In">Break-in</label>
+          <label class="chk"><input type="checkbox" value="Not sure yet">Not sure yet</label>
         </div>
       </fieldset>
       <label id="laceWrap" hidden>Lace color<input id="lace" name="lace" placeholder="Match original, black, grey…"></label>
@@ -444,7 +444,7 @@ const K='atg-request-draft',ids=['name','phone','email','glove','lace','heard','
 const boxes=[...document.querySelectorAll('#svcs input')];
 try{const d=JSON.parse(localStorage.getItem(K)||'null');if(d){ids.forEach(i=>{if(d[i])$(i).value=d[i]});boxes.forEach(b=>b.checked=(d.svcs||[]).includes(b.value));$('rush').checked=!!d.rush}}catch(e){}
 const save=()=>{try{const d={svcs:boxes.filter(b=>b.checked).map(b=>b.value),rush:$('rush').checked};ids.forEach(i=>d[i]=$(i).value);localStorage.setItem(K,JSON.stringify(d))}catch(e){}};
-const LACE=['Full Restoration (refresh + full relace)','Lace repair','Thumb/pinky loop replacement'];
+const LACE=['Full Restoration','Lace Repair','Thumb & Pinky Loops'];
 const laceShow=()=>{$('laceWrap').hidden=!boxes.some(b=>b.checked&&LACE.includes(b.value))};laceShow();
 $('f').addEventListener('input',save);$('f').addEventListener('change',laceShow);
 const fmtDate=s=>{if(!s)return'';const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})};

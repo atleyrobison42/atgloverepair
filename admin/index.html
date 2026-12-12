@@ -130,6 +130,7 @@ body:not(.unlocked) header,body:not(.unlocked) main{visibility:hidden}
 {
 const $=id=>document.getElementById(id);
 const esc=t=>String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const PAY=['','venmo','cash','card','zelle','apple cash'];
 const STATUSES=['Request received','Quote sent','In progress','Ready for pickup','Complete'];
 let DATA={orders:[],statuses:STATUSES,hasRush:false,fee:.03},filter='active',q='',cur=null;
 const money=n=>n===''||n==null||isNaN(n)?'—':'$'+Number(n).toFixed(2).replace(/\.00$/,'');
@@ -197,7 +198,7 @@ function openOrder(o){
     ${field('glove','Glove',o.glove)}${field('service','Service',o.service)}
     ${field('price','Price ($)',o.price,'number')}
     ${DATA.hasRush?field('rush','Rush fee ($)',o.rush||'','number'):'<span></span>'}
-    <label>Payment method<select id="e_payment">${['','Venmo','Cash','Card'].map(p=>`<option${p===o.payment?' selected':''}>${p}</option>`).join('')}${o.payment&&!['Venmo','Cash','Card'].includes(o.payment)?`<option selected>${esc(o.payment)}</option>`:''}</select></label>
+    <label>Payment method<select id="e_payment">${PAY.map(p=>`<option value="${p}"${p===String(o.payment||'').toLowerCase()?' selected':''}>${p?p[0].toUpperCase()+p.slice(1):''}</option>`).join('')}${o.payment&&!PAY.includes(String(o.payment).toLowerCase())?`<option selected>${esc(o.payment)}</option>`:''}</select></label>
     <label class="ck" style="align-self:end;min-height:42px"><input type="checkbox" id="e_paid"${o.paid?' checked':''}>Paid</label>
     <label class="full">Notes<textarea id="e_notes">${esc(o.notes)}</textarea></label>
   </div>
@@ -268,7 +269,7 @@ function newOrder(){
   ${field('glove','Glove','')}${field('service','Service','')}${field('price','Price ($)','','number')}
   ${DATA.hasRush?field('rush','Rush fee ($)','','number'):'<span></span>'}
   <label>Starting status<select id="e_status">${DATA.statuses.map((s,k)=>`<option${k===0?' selected':''}>${esc(s)}</option>`).join('')}</select></label>
-  <label>Payment method<select id="e_payment"><option></option><option>Venmo</option><option>Cash</option><option>Card</option></select></label>
+  <label>Payment method<select id="e_payment">${PAY.map(p=>`<option value="${p}">${p?p[0].toUpperCase()+p.slice(1):''}</option>`).join('')}</select></label>
   <label class="full">Notes<textarea id="e_notes"></textarea></label></div>
   <div class="row"><button class="btn blue" id="add">Add order</button></div>`;
   $('close').onclick=closeDrawer;
