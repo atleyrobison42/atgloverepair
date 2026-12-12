@@ -66,6 +66,12 @@ td.r,th.r{text-align:right;white-space:nowrap}
 .tot{background:var(--card);border-radius:12px;padding:12px 14px;display:grid;grid-template-columns:1fr auto;gap:4px 12px;font-size:14px}
 .tot b{font-size:18px}
 .hist{font-size:14px;color:var(--mute)}.hist div{padding:3px 0}
+.mails{margin-top:12px;display:grid;gap:8px}
+.mails details{border:1px solid var(--line);border-radius:12px;padding:10px 14px}
+.mails summary{cursor:pointer;list-style:none;display:grid;gap:2px}.mails summary::-webkit-details-marker{display:none}
+.mails summary b{font-size:14px}.mails summary span{font-size:12px;color:var(--mute)}
+.mails details[open] summary{margin-bottom:8px}
+.mails pre{white-space:pre-wrap;font:14px/1.55 Inter,sans-serif;margin:0;color:var(--ink);background:var(--card);border-radius:8px;padding:10px 12px;max-height:340px;overflow:auto}
 .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#000;color:#fff;padding:12px 18px;border-radius:12px;z-index:20;max-width:90vw;display:none;font-size:14px}
 .toast.on{display:block}.toast.err{background:#b3261e}
@@ -192,7 +198,8 @@ function openOrder(o){
   <div class="row"><button class="btn blue" id="save">Save changes</button></div></div>
   <div class="sec"><h3>Email history</h3><div class="hist">
     <div>Last status email: <b>${esc(o.lastStatus||'none yet')}</b>${o.lastDate?' · '+esc(o.lastDate):''}</div>
-    <div>90-day follow-up: ${o.fuSent?'<b>sent</b> '+esc(o.fuDate):'not sent yet'}</div></div></div>
+    <div>90-day follow-up: ${o.fuSent?'<b>sent</b> '+esc(o.fuDate):'not sent yet'}</div></div>
+    <div id="mails" class="mails"><p class="sub">Loading emails…</p></div></div>
   <div class="sec"><h3>Send a custom email</h3><div class="f">
     <label class="full">Subject<input id="c_subj" placeholder="e.g. Quick question about your glove"></label>
     <label class="full">Message<textarea id="c_msg" placeholder="Starts with “Hey ${esc(String(o.customer).split(' ')[0])},” and ends with your signature and order #."></textarea></label></div>
@@ -209,6 +216,14 @@ function openOrder(o){
     try{toast(await call('adminSendCustomEmail',o.row,o.order,$('c_subj').value,$('c_msg').value));$('c_subj').value='';$('c_msg').value='';await load(true)}catch(e){toast(e.message,true)}b.disabled=false};
   for(const s of $('drawer').querySelectorAll('.step'))s.onclick=()=>askStatus(o,s.dataset.s);
   $('veil').classList.add('on');$('drawer').classList.add('on');
+  loadMails(o);
+}
+async function loadMails(o){
+  const box=$('mails');if(!box)return;
+  if(!o.email){box.innerHTML='<p class="sub">No email address on this order.</p>';return}
+  try{const list=await call('adminGetEmails',o.row,o.order);if(!cur||cur.order!==o.order)return;
+    box.innerHTML=list.length?list.map((m,i)=>`<details${i===0?' open':''}><summary><b>${esc(m.subject||'(no subject)')}</b><span>${esc(m.date)}</span></summary><pre>${esc(m.body)}</pre></details>`).join(''):'<p class="sub">No emails sent to this customer yet.</p>'}
+  catch(e){if(cur&&cur.order===o.order)box.innerHTML='<p class="sub">Couldn\'t load emails: '+esc(e.message)+'</p>'}
 }
 function closeDrawer(){$('veil').classList.remove('on');$('drawer').classList.remove('on');cur=null}
 
