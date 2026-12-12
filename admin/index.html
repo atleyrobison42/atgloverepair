@@ -128,7 +128,8 @@ body:not(.unlocked) header,body:not(.unlocked) main{visibility:hidden}
 {
 const $=id=>document.getElementById(id);
 const esc=t=>String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let DATA={orders:[],statuses:[],hasRush:false,fee:.03},filter='active',q='',cur=null;
+const STATUSES=['Request received','Quote sent','In progress','Ready for pickup','Complete'];
+let DATA={orders:[],statuses:STATUSES,hasRush:false,fee:.03},filter='active',q='',cur=null;
 const money=n=>n===''||n==null||isNaN(n)?'—':'$'+Number(n).toFixed(2).replace(/\.00$/,'');
 const idx=s=>{s=String(s||'').toLowerCase();const L=DATA.statuses.map(x=>x.toLowerCase());let i=L.indexOf(s);if(i>-1)return i;
   if(/request/.test(s))return 0;if(/quote|receiv/.test(s))return 1;if(/progress/.test(s))return 2;if(/ready/.test(s))return 3;if(/complete|picked/.test(s))return 4;return -1};
@@ -145,7 +146,7 @@ const call=async(fn,...args)=>{const d=await post({action:fn,token:getTok(),args
   throw new Error((d&&d.error)||'Something went wrong.')};
 
 function load(keep){
-  return call('adminGetOrders').then(d=>{DATA=d;render();if(keep&&cur){const o=DATA.orders.find(x=>x.order===cur.order);if(o)openOrder(o)}}).catch(e=>{$('list').innerHTML='<div class="empty">Couldn\'t load orders: '+esc(e.message)+'</div>'});
+  return call('adminGetOrders').then(d=>{DATA=d;DATA.statuses=STATUSES;render();if(keep&&cur){const o=DATA.orders.find(x=>x.order===cur.order);if(o)openOrder(o)}}).catch(e=>{$('list').innerHTML='<div class="empty">Couldn\'t load orders: '+esc(e.message)+'</div>'});
 }
 
 function render(){
@@ -172,7 +173,7 @@ function render(){
     <td><b>#${esc(o.order)}</b><div class="sub">${esc(o.date)}</div></td>
     <td>${esc(o.customer)}<div class="sub">${esc(o.glove)}</div></td>
     <td class="hide-m">${esc(o.glove)}<div class="sub">${esc(o.service)}${o.rush?' · RUSH':''}</div></td>
-    <td><span class="pill s${i}">${esc(o.status||'No status')}</span></td>
+    <td><span class="pill s${i}">${esc(i>-1?STATUSES[i]:(o.status||'No status'))}</span></td>
     <td class="r">${esc(money(total(o)))}<div class="sub ${o.paid?'paid':o.price!==''?'unpaid':''}">${o.paid?'Paid':o.price!==''?'Unpaid':'Needs quote'}</div></td></tr>`}).join('')}</tbody></table>`:'<div class="empty">No orders here.</div>';
 }
 
