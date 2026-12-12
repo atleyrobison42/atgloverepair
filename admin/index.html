@@ -18,6 +18,8 @@ button,input,select,textarea{font:inherit;color:inherit}
 .btn:disabled{opacity:.4;cursor:default}
 header{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px;padding:12px max(4vw,14px)}
 header h1{font-size:20px;margin-right:auto;display:flex;align-items:center;gap:10px;white-space:nowrap}header h1 img{width:38px;height:38px;flex:none}header h1 span{font-family:Inter;font-weight:500;font-stretch:100%;color:var(--mute);font-size:15px}
+.btn.red{border-color:#c62828;color:#c62828}.btn.red:hover{background:#c62828;color:#fff}
+#mYes.danger{background:#c62828;border-color:#c62828}#mYes.danger:hover{background:#8e1b1b;border-color:#8e1b1b}
 .btn.ic{display:inline-flex;align-items:center;gap:6px}.btn.ic svg{width:18px;height:18px;flex:none}
 @media(max-width:600px){header{gap:8px;padding:10px 14px}header h1 b{display:none}header h1 span{font-family:Archivo,Inter,sans-serif;font-stretch:112%;font-weight:800;color:var(--ink);font-size:20px}
   .btn .lbl{display:none}.btn.ic{width:42px;height:42px;min-height:42px;padding:0;justify-content:center}#newBtn{min-height:42px;padding:0 14px}
@@ -61,7 +63,7 @@ td.r,th.r{text-align:right;white-space:nowrap}
 .f .full{grid-column:1/-1}
 .f input,.f select,.f textarea{min-height:42px;border:1.5px solid var(--line);border-radius:10px;padding:8px 10px;font-size:16px;font-weight:400;background:#fff}
 .f textarea{min-height:90px;resize:vertical}
-.ck{display:flex!important;align-items:center;gap:8px;font-weight:500!important}
+.ck[hidden]{display:none!important}.ck{display:flex!important;align-items:center;gap:8px;font-weight:500!important}
 .ck input{width:20px;min-height:20px;height:20px;accent-color:#000}
 .tot{background:var(--card);border-radius:12px;padding:12px 14px;display:grid;grid-template-columns:1fr auto;gap:4px 12px;font-size:14px}
 .tot b{font-size:18px}
@@ -204,7 +206,10 @@ function openOrder(o){
   <div class="sec"><h3>Send a custom email</h3><div class="f">
     <label class="full">Subject<input id="c_subj" placeholder="e.g. Quick question about your glove"></label>
     <label class="full">Message<textarea id="c_msg" placeholder="Starts with “Hey ${esc(String(o.customer).split(' ')[0])},” and ends with your signature and order #."></textarea></label></div>
-    <div class="row"><button class="btn" id="sendMail">Send email</button></div></div>`;
+    <div class="row"><button class="btn" id="sendMail">Send email</button></div></div>
+  <div class="sec"><h3>Delete order</h3><p class="sub">Removes this order from your Google Sheet for good. No email goes to the customer.</p>
+    <div class="row"><button class="btn red" id="delOrder">Delete order #${esc(o.order)}</button></div></div>`;
+  $('delOrder').onclick=()=>askDelete(o);
   const upd=()=>{const p=parseFloat($('e_price').value),r=DATA.hasRush?parseFloat($('e_rush').value)||0:Number(o.rush||0);
     $('tot').innerHTML=isNaN(p)?'<span>Total</span><span>Needs a price</span>':`<span>Service</span><span>${money(p)}</span>${r?`<span>Rush</span><span>${money(r)}</span>`:''}<span>3% fee</span><span>${money((p+r)*DATA.fee)}</span><b>Total</b><b>${money((p+r)*(1+DATA.fee))}</b>`};
   upd();$('e_price').addEventListener('input',upd);if(DATA.hasRush)$('e_rush').addEventListener('input',upd);
@@ -228,13 +233,23 @@ async function loadMails(o){
 }
 function closeDrawer(){$('veil').classList.remove('on');$('drawer').classList.remove('on');cur=null}
 
+function askDelete(o){
+  $('mTitle').textContent='Delete order #'+o.order+'?';
+  $('mText').textContent='This deletes '+(o.customer||'this customer')+'’s order'+(o.glove?' ('+o.glove+')':'')+' from your Google Sheet. It can’t be undone from here.';
+  $('mEmailWrap').hidden=true;$('mYes').textContent='Yes, delete it';$('mYes').classList.add('danger');
+  $('modal').classList.add('on');
+  $('mNo').onclick=()=>$('modal').classList.remove('on');
+  $('mYes').onclick=async()=>{$('modal').classList.remove('on');toast('Deleting…');
+    try{toast(await call('adminDeleteOrder',o.row,o.order));closeDrawer();await load()}catch(e){toast(e.message,true)}};
+}
 function askStatus(o,s){
+  $('mYes').textContent='Yes, change it';$('mYes').classList.remove('danger');
   $('mTitle').textContent='Change #'+o.order+' to “'+s+'”?';
   const noMail=idx(s)===0,first=String(o.customer).split(' ')[0];
   const isQuote=idx(s)===1,noPrice=o.price===''||o.price==null||!Number(o.price);
   if(isQuote&&noPrice){toast('Add a price below and tap Save changes, then set it to “'+s+'”.',true);return}
   $('mText').textContent=noMail?'There is no email for this status.':isQuote?'This emails '+first+' a quote for '+money(total(o))+' (including the 3% fee), the same as changing it in the sheet.':'This sends '+first+' the “'+s+'” email, the same as changing it in the sheet.';
-  $('mEmailWrap').style.display=noMail?'none':'flex';$('mEmail').checked=true;
+  $('mEmailWrap').hidden=noMail;$('mEmail').checked=true;
   $('modal').classList.add('on');
   $('mNo').onclick=()=>$('modal').classList.remove('on');
   $('mYes').onclick=async()=>{$('modal').classList.remove('on');toast('Updating…');
