@@ -250,7 +250,7 @@ function askDelete(o){
 function askStatus(o,s){
   $('mYes').textContent='Yes, change it';$('mYes').classList.remove('danger');
   $('mTitle').textContent='Change #'+o.order+' to “'+s+'”?';
-  const noMail=idx(s)===0,first=String(o.customer).split(' ')[0];
+  const noMail=idx(s)===0||idx(s)===2,first=String(o.customer).split(' ')[0];
   const isQuote=idx(s)===1,noPrice=o.price===''||o.price==null||!Number(o.price);
   if(isQuote&&noPrice){toast('Add a price below and tap Save changes, then set it to “'+s+'”.',true);return}
   $('mText').textContent=noMail?'There is no email for this status.':isQuote?'This emails '+first+' a quote for '+money(total(o))+(feeOf(o)?' (including the 3% fee)':'')+', the same as changing it in the sheet.':'This sends '+first+' the “'+s+'” email, the same as changing it in the sheet.';
