@@ -238,6 +238,8 @@ legend{font-weight:600;font-size:15px;margin-bottom:6px}
 select{appearance:none;-webkit-appearance:none;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23000' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 14px center;padding-right:40px}
 .opts{display:grid;grid-template-columns:1fr 1fr;gap:2px 16px}
 .turn{font-size:13px;color:var(--mute);line-height:1.5}.turn b{font-weight:500}.turn .chk{margin-top:2px;font-weight:400;font-size:13px;min-height:32px;gap:8px}.turn .chk input{width:16px;height:16px;min-height:16px;border-width:1px;border-color:#999;border-radius:4px}.turn .chk input::after{width:4px;height:8px;border-width:0 2px 2px 0}
+.hint{font-weight:400;font-size:13px;color:var(--mute)}
+input[type=file]{padding:10px;font-size:15px}
 .err{color:var(--seamInk);font-size:14px;min-height:1em;margin:0}
 .done{display:none;background:var(--bg);border:2px solid var(--seam);border-radius:20px;padding:clamp(18px,3vw,30px)}
 .done.show{display:block}
@@ -282,11 +284,17 @@ select{appearance:none;-webkit-appearance:none;background:#fff url("data:image/s
       <label>How did you hear about AT Glove Repair?
         <select id="heard" name="heard"><option value="">Choose one</option><option>Instagram</option><option>TikTok</option><option>Facebook</option><option>YouTube</option><option>Google</option><option>Friend / Family</option><option>Baseball team / Coach</option><option>Other</option></select>
       </label>
+      <label id="photoWrap" hidden>Photos of your glove (optional)<input type="file" id="photos" accept="image/*" multiple><span class="hint">Up to 6. Front, back and any damage helps me quote it.</span></label>
       <label>Anything else?<textarea id="notes" name="notes" placeholder="What's wrong with it, how old it is, anything I should know"></textarea></label>
       <label class="chk"><input type="checkbox" id="ok" required>It's OK to contact me by text or email about this request. <em>*</em></label>
       <p class="err" id="err" role="alert"></p>
       <button class="btn red" type="submit">Send my request</button>
     </form>
+    <div class="done" id="sent" tabindex="-1">
+      <h3 style="font-weight:800">Request sent!</h3>
+      <p style="margin:8px 0 0">Your order number is <b id="sentNum" style="font-size:20px"></b></p>
+      <p style="margin:8px 0 0;color:var(--mute)">I emailed you a copy. I'll look over your glove and send you a quote before I start any work. Check on it anytime from <a href="#my-order" style="color:var(--seamInk)">My Order</a>.</p>
+    </div>
     <div class="done" id="done" tabindex="-1">
       <h3 style="font-weight:800">Almost there, send it over</h3>
       <p style="margin:8px 0 0;color:var(--mute)">Tap Text or Email to send your request to me. Add a couple of photos of the glove to the text if you can.</p>
@@ -382,6 +390,10 @@ const show=data=>draw((data.reels||[]).map(r=>({...r,when:ago(r.posted)})));
 show(FALLBACK);
 for(const c of document.querySelectorAll('.sctl'))slider(c);
 fetch('latest.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(d=>{if(d&&d.reels&&d.reels.length&&d.updated!==FALLBACK.updated)show(d)}).catch(()=>{});
+const API='';   // Apps Script web app URL (handles requests + My Order)
+if(API)$('photoWrap').hidden=false;
+const readPhotos=async()=>{const fs=[...($('photos').files||[])].filter(f=>/^image\//.test(f.type)).slice(0,6),out=[];
+  for(const f of fs){try{const img=await createImageBitmap(f);const k=Math.min(1,1600/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);out.push(c.toDataURL('image/jpeg',.8))}catch(x){}}return out};
 const K='atg-request-draft',ids=['name','phone','email','glove','lace','heard','notes'];
 const boxes=[...document.querySelectorAll('#svcs input')];
 try{const d=JSON.parse(localStorage.getItem(K)||'null');if(d){ids.forEach(i=>{if(d[i])$(i).value=d[i]});boxes.forEach(b=>b.checked=(d.svcs||[]).includes(b.value));$('rush').checked=!!d.rush}}catch(e){}
@@ -391,7 +403,7 @@ const laceShow=()=>{$('laceWrap').hidden=!boxes.some(b=>b.checked&&LACE.includes
 $('f').addEventListener('input',save);$('f').addEventListener('change',laceShow);
 const fmtDate=s=>{if(!s)return'';const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})};
 let text='';
-$('f').addEventListener('submit',e=>{
+$('f').addEventListener('submit',async e=>{
   e.preventDefault();
   const v=i=>$(i).value.trim(),svcs=boxes.filter(b=>b.checked).map(b=>b.value),miss=[];
   if(!v('name'))miss.push('your name');if(!v('phone'))miss.push('a phone number');if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v('email')))miss.push('a valid email');if(!v('glove'))miss.push('your glove and web');if(!svcs.length)miss.push('at least one service');if(!$('ok').checked)miss.push('the OK to contact you');
@@ -403,6 +415,18 @@ $('f').addEventListener('submit',e=>{
   if(!$('laceWrap').hidden&&v('lace'))lines.push('Lace color: '+v('lace'));lines.push('Turnaround: '+($('rush').checked?'RUSH, 24-48 hours (+$20 fee)':'Standard, about 1 week'));
   if(v('heard'))lines.push('How they heard about me: '+v('heard'));if(v('notes'))lines.push('Notes: '+v('notes'));
   text=lines.join('\n');
+  if(API){
+    const btn=$('f').querySelector('button[type=submit]');btn.disabled=true;btn.textContent='Sending…';
+    try{
+      const photos=await readPhotos();
+      const body={name:v('name'),phone:v('phone'),email:v('email'),glove:v('glove'),services:svcs,lace:$('laceWrap').hidden?'':v('lace'),rush:$('rush').checked,heard:v('heard'),notes:v('notes'),photos};
+      const r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)});
+      const d=await r.json();
+      if(d&&d.ok){$('sentNum').textContent='#'+d.order;$('f').style.display='none';$('sent').classList.add('show');$('sent').focus();try{localStorage.removeItem(K)}catch(x){}btn.disabled=false;btn.textContent='Send my request';return}
+    }catch(err){}
+    btn.disabled=false;btn.textContent='Send my request';
+    $('err').textContent='Something went wrong sending your request, so here it is to text or email me instead.';
+  }
   $('sum').textContent=text;
   $('sms').href='sms:+13852045430?&body='+encodeURIComponent(text);
   $('mail').href='mailto:atgloverepair@gmail.com?subject='+encodeURIComponent('Glove repair request: '+v('glove'))+'&body='+encodeURIComponent(text);
@@ -410,7 +434,7 @@ $('f').addEventListener('submit',e=>{
 });
 
 // ---- My order ----
-const ORDER_API='';            // paste your Apps Script web app URL here
+const ORDER_API=API;
 const VENMO='atgloverepair';                // your Venmo business username, without the @
 const FEE=0.03;               // 3% processing fee on all orders
 const STEPS=['Request received','Glove dropped off','In progress','Ready for pickup','Picked up'];
