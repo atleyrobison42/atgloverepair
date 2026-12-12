@@ -135,7 +135,10 @@ let DATA={orders:[],statuses:STATUSES,hasRush:false,fee:.03},filter='active',q='
 const money=n=>n===''||n==null||isNaN(n)?'—':'$'+Number(n).toFixed(2).replace(/\.00$/,'');
 const idx=s=>{s=String(s||'').toLowerCase();const L=DATA.statuses.map(x=>x.toLowerCase());let i=L.indexOf(s);if(i>-1)return i;
   if(/request/.test(s))return 0;if(/quote|receiv/.test(s))return 1;if(/progress/.test(s))return 2;if(/ready/.test(s))return 3;if(/complete|picked/.test(s))return 4;return -1};
-const feeOf=o=>typeof o.fee==='number'?o.fee:DATA.fee;
+const FEE_START=new Date(2026,11,12);
+const feeOf=o=>{if(typeof o.fee==='number')return o.fee;const s=String(o.date||'').trim();if(!s)return DATA.fee;
+  const m=s.match(/^(\d{1,2})\/(\d{1,2})(?:\/(\d{2,4}))?$/);let d=m?new Date(m[3]?(+m[3]<100?2000+ +m[3]:+m[3]):2026,m[1]-1,+m[2]):new Date(s);
+  return isNaN(d)?DATA.fee:d>=FEE_START?DATA.fee:0};
 const total=o=>o.price===''?'':Math.round((Number(o.price)+Number(o.rush||0))*(1+feeOf(o))*100)/100;
 const toast=(m,err)=>{const t=$('toast');t.textContent=m;t.className='toast on'+(err?' err':'');clearTimeout(t._h);t._h=setTimeout(()=>t.className='toast',4200)};
 const ADMIN_API='https://script.google.com/macros/s/AKfycbxWyI9LZrr1HsuH51pIZ_w52DC5x2XtDMPgoYNTnyD4CGEC85iUDrUlNjHZ5uAr04xy/exec';   // Apps Script web app URL for the admin (email automation project)
