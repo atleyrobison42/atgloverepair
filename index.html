@@ -390,11 +390,11 @@ const show=data=>draw((data.reels||[]).map(r=>({...r,when:ago(r.posted)})));
 show(FALLBACK);
 for(const c of document.querySelectorAll('.sctl'))slider(c);
 // Live Instagram feed (Behold JSON feed). Falls back to the saved videos if it's empty or down.
-const BEHOLD_URL='';   // paste your Behold JSON feed URL here
+const BEHOLD_URL='https://feeds.behold.so/wz8aDI6lD9DsGmNepf2w';   // paste your Behold JSON feed URL here
 const fromBehold=d=>(d&&Array.isArray(d.posts)?d.posts:[]).filter(p=>p.mediaType==='VIDEO'||p.isReel).slice(0,6).map(p=>({
   title:String(p.prunedCaption||p.caption||'Watch on Instagram').split('\n')[0].replace(/#\S+/g,'').trim().slice(0,70)||'Watch on Instagram',
   posted:p.timestamp,link:p.permalink,video:p.mediaUrl,
-  poster:p.thumbnailUrl||(p.sizes&&(p.sizes.medium||p.sizes.large||{}).mediaUrl)||''}));
+  poster:(p.sizes&&(p.sizes.medium||p.sizes.large||{}).mediaUrl)||p.thumbnailUrl||''}));
 (BEHOLD_URL?fetch(BEHOLD_URL).then(r=>r.ok?r.json():null).then(d=>{const l=fromBehold(d);if(l.length>=3){show({reels:l});return true}}).catch(()=>{}):Promise.resolve())
   .then(done=>{if(done)return;return fetch('latest.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(d=>{if(d&&d.reels&&d.reels.length&&d.updated!==FALLBACK.updated)show(d)})}).catch(()=>{});
 const API='https://script.google.com/macros/s/AKfycbwoO1B4CSPDfZ9VzgbO0VInTeYzl2vkYlhkt-JJrrs3TKZLQDdchNhgIa7gI5VTTMEf/exec';   // Apps Script web app URL (handles requests + My Order)
