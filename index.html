@@ -283,7 +283,7 @@ input[type=file]{padding:10px;font-size:15px}
       <label>How did you hear about AT Glove Repair?
         <select id="heard" name="heard"><option value="">Choose one</option><option>Instagram</option><option>TikTok</option><option>Facebook</option><option>YouTube</option><option>Google</option><option>Friend / Family</option><option>Baseball team / Coach</option><option>Other</option></select>
       </label>
-      <label id="photoWrap" hidden>Photos of your glove (optional)<input type="file" id="photos" accept="image/*" multiple><span class="hint">Up to 6. Front, back and any damage helps me quote it.</span></label>
+      <label id="photoWrap" hidden>Photos of your glove <em>*</em><input type="file" id="photos" accept="image/*" multiple required><span class="hint">At least 1, up to 6. Front, back and any damage helps me quote it.</span></label>
       <label>Anything else?<textarea id="notes" name="notes" placeholder="What's wrong with it, how old it is, anything I should know"></textarea></label>
       <label class="chk"><input type="checkbox" id="ok" required>It's OK to contact me by text or email about this request. <em>*</em></label>
       <p class="err" id="err" role="alert"></p>
@@ -435,7 +435,7 @@ let text='';
 $('f').addEventListener('submit',async e=>{
   e.preventDefault();
   const v=i=>$(i).value.trim(),svcs=boxes.filter(b=>b.checked).map(b=>b.value),miss=[];
-  if(!v('name'))miss.push('your name');if(!v('phone'))miss.push('a phone number');if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v('email')))miss.push('a valid email');if(!v('glove'))miss.push('your glove and web');if(!svcs.length)miss.push('at least one service');if(!$('ok').checked)miss.push('the OK to contact you');
+  if(!v('name'))miss.push('your name');if(!v('phone'))miss.push('a phone number');if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v('email')))miss.push('a valid email');if(!v('glove'))miss.push('your glove and web');if(!svcs.length)miss.push('at least one service');if(API&&!($('photos').files||[]).length)miss.push('at least one photo of your glove');if(!$('ok').checked)miss.push('the OK to contact you');
   if(miss.length){$('err').textContent='Please add '+miss.join(', ')+'.';return}
   $('err').textContent='';
   const lines=['AT Glove Repair service request','Name: '+v('name'),'Phone: '+v('phone')];
