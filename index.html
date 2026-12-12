@@ -395,7 +395,10 @@ const fromBehold=d=>(d&&Array.isArray(d.posts)?d.posts:[]).filter(p=>p.mediaType
   title:String(p.prunedCaption||p.caption||'Watch on Instagram').split('\n')[0].replace(/#\S+/g,'').trim().slice(0,70)||'Watch on Instagram',
   posted:p.timestamp,link:p.permalink,video:p.mediaUrl,
   poster:(p.sizes&&(p.sizes.medium||p.sizes.large||{}).mediaUrl)||p.thumbnailUrl||''}));
-(BEHOLD_URL?fetch(BEHOLD_URL).then(r=>r.ok?r.json():null).then(d=>{const l=fromBehold(d);if(l.length>=3){show({reels:l});return true}}).catch(()=>{}):Promise.resolve())
+const IGK='atg-ig-feed',IG_HOURS=6;   // each browser reuses the feed for 6 hours, so repeat visits don't use Behold views
+const igCached=()=>{try{const c=JSON.parse(localStorage.getItem(IGK)||'null');if(c&&c.src===BEHOLD_URL&&Date.now()-c.t<IG_HOURS*36e5&&c.reels&&c.reels.length>=3)return c.reels}catch(x){}return null};
+(BEHOLD_URL?(()=>{const c=igCached();if(c){show({reels:c});return Promise.resolve(true)}
+  return fetch(BEHOLD_URL).then(r=>r.ok?r.json():null).then(d=>{const l=fromBehold(d);if(l.length>=3){show({reels:l});try{localStorage.setItem(IGK,JSON.stringify({t:Date.now(),src:BEHOLD_URL,reels:l}))}catch(x){}return true}}).catch(()=>{})})():Promise.resolve())
   .then(done=>{if(done)return;return fetch('latest.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(d=>{if(d&&d.reels&&d.reels.length&&d.updated!==FALLBACK.updated)show(d)})}).catch(()=>{});
 const API='https://script.google.com/macros/s/AKfycbwoO1B4CSPDfZ9VzgbO0VInTeYzl2vkYlhkt-JJrrs3TKZLQDdchNhgIa7gI5VTTMEf/exec';   // Apps Script web app URL (handles requests + My Order)
 if(API)$('photoWrap').hidden=false;
