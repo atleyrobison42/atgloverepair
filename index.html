@@ -220,7 +220,10 @@ a{color:inherit}.btn{display:inline-flex;align-items:center;justify-content:cent
 .revs blockquote::before{content:"★★★★★";color:#e0a326;letter-spacing:2px}
 .revs p{margin:0;font-size:18px;line-height:1.45}
 .revs cite{font-style:normal;color:var(--mute);font-size:14px;margin-top:auto}
-.revrow{display:flex;gap:12px;flex-wrap:wrap;margin-top:22px}
+.revrow{display:flex;gap:14px 18px;flex-wrap:wrap;align-items:center;margin-top:26px}
+.revbtn{min-height:54px;padding:0 28px;font-size:17px;box-shadow:0 6px 18px #2457d640}
+.revbtn span{color:#ffc75a;font-size:19px}
+.revnote{color:var(--mute);font-size:15px;max-width:40ch}
 
 </style>
 <section class="band" id="reviews"><div class="wrap">
@@ -232,7 +235,7 @@ a{color:inherit}.btn{display:inline-flex;align-items:center;justify-content:cent
     <blockquote><p>“Stand up guy, great prices.”</p><cite>Nic Bramble · Google review</cite></blockquote>
   </div>
   <div class="sctl" data-for="revS"><button type="button" class="pv" aria-label="Previous">‹</button><button type="button" class="nx" aria-label="Next">›</button><span class="dots"></span></div>
-  <div class="revrow"><a class="btn ghost" href="https://search.google.com/local/writereview?placeid=ChIJiWUjP6Z_fGURbJkmLfopUSk">Leave a review</a></div>
+  <div class="revrow"><a class="btn red revbtn" href="https://search.google.com/local/writereview?placeid=ChIJiWUjP6Z_fGURbJkmLfopUSk" target="_blank" rel="noopener"><span aria-hidden="true">★</span> Leave me a Google review</a><span class="revnote">Got your glove back from me? It takes about a minute and helps a ton.</span></div>
 </div></section>
 
 <style>
@@ -601,5 +604,63 @@ $('copy').addEventListener('click',async()=>{try{await navigator.clipboard.write
 $('edit').addEventListener('click',()=>{$('done').classList.remove('show');$('f').style.display='';$('name').focus()});
 }
 </script>
+
+<style id="palette-preview">
+/* Color-psychology palette (2026-12-20). Matte black #17191C, warm white #F5F3EF, saddle tan #B8895B, royal blue #2457D6 */
+:root{--bg:#F5F3EF;--ink:#17191C;--mute:#57534c;--line:#e0dace;--card:#ebe5da;--seam:#2457D6;--seamInk:#1f4fc4;--navy:#13265a;--tan:#B8895B;--tanInk:#6b4a28;--tanLt:#dcb98f;--dark:#17191C}
+body{background:var(--bg);color:var(--ink)}
+.top{background:var(--bg)}
+.top nav a:hover{background:#e8e2d7}
+.btn.ghost:hover{background:var(--dark);border-color:var(--dark);color:#fff}
+.sctl button{background:#fff}
+/* hero: charcoal */
+.hero{background:var(--dark);color:var(--bg)}
+.hero h1{color:#fff}
+.hero h1::after{content:"";display:block;width:72px;height:4px;border-radius:2px;background:var(--seam);margin-top:18px}
+.hero p{color:#cfc9bf}
+.hero .btn.ghost{color:var(--bg)}
+.hero .btn.ghost:hover{background:var(--bg);color:var(--dark);border-color:var(--bg)}
+.hero .stars{color:#cfc9bf}
+.hero .socials a{background:transparent;border-color:#f5f3ef99;color:var(--bg)}
+.hero .socials a:hover{background:var(--seam);border-color:var(--seam);color:#fff}
+.hero .socials .lbl{color:#cfc9bf}
+.hero .feed h2{color:var(--bg)}
+.hero .vid{border:1.5px solid #2457d6aa;box-shadow:0 20px 40px #0009}
+.hero .feed h2::before{background:#6d95ff;box-shadow:0 0 0 4px #2457d655}
+.hero .feed .more{color:#8fb0ff}
+.hero .sctl button{background:transparent;border-color:var(--bg);color:var(--bg)}
+.hero .sctl button:not(:disabled):hover{background:var(--bg);color:var(--dark)}
+.hero .dots i{background:#4a4b4f}.hero .dots i.on{background:var(--bg)}
+/* gallery */
+.gal-sec{background:var(--bg)}
+.gal figure{background:#fff}
+.gal figcaption{border-top:3px solid var(--seam)}
+/* services */
+.svc>a{background:#fff;border:1.5px solid var(--line)}
+.svc>a.main{border:2px solid var(--seam)}
+.svc>a:hover{border-color:var(--seam);box-shadow:0 8px 22px rgba(23,25,28,.10)}
+.svc .tag{background:var(--navy);color:#fff}
+.svc .cost{font-style:normal;font-weight:700;color:var(--tanInk)}
+.price{background:#fff;border-left:4px solid var(--tan)}
+.steps li{border-top-color:var(--seam)}
+.steps li b::before{color:var(--seamInk)}
+/* about: dark */
+.about{background:#fff;color:var(--ink);border-block:1px solid var(--line)}
+.about p{color:#2b2a27}
+.about .mark{background:var(--bg);border-color:var(--seam);border-width:3px}
+.about .facts span{border-color:var(--tan);color:var(--ink);background:var(--bg)}
+/* reviews, request, partners, footer */
+.revs blockquote{background:#fff}
+.req{background:var(--card)}
+form,.done{background:#fff}
+input,select,textarea{background-color:#fff}
+.partners{background:var(--bg)}
+.pcard{background:#fff}
+footer{background:var(--card)}
+.band h2:not(.hero h2)::after{content:"";display:block;width:48px;height:4px;border-radius:2px;background:var(--seam);margin-top:12px}
+#gHead::after{display:block}
+.feed h2::after{display:none!important}
+.pvbadge{position:fixed;left:12px;bottom:12px;z-index:99;background:var(--tan);color:var(--dark);font:700 13px Inter,sans-serif;padding:8px 14px;border-radius:999px;box-shadow:0 4px 14px #0003}
+</style>
 </body>
 </html>
