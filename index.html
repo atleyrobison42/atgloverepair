@@ -141,8 +141,10 @@ a{color:inherit}.btn{display:inline-flex;align-items:center;justify-content:cent
 
 <style>
 .svc{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:30px}
-.svc article{border:1px solid var(--line);border-radius:16px;padding:22px;position:relative}
-.svc article.main{border:2px solid var(--seam)}
+.svc>a{display:block;border:1px solid var(--line);border-radius:16px;padding:22px;position:relative;color:inherit;text-decoration:none;cursor:pointer;transition:transform .15s,box-shadow .15s}
+.svc>a:hover{transform:translateY(-2px);box-shadow:0 6px 18px rgba(0,0,0,.08)}
+.svc>a:focus-visible{outline:2px solid var(--seam);outline-offset:3px}
+.svc>a.main{border:2px solid var(--seam)}
 .svc .tag{position:absolute;top:-12px;left:18px;background:var(--navy);color:#fff;font-size:13px;font-weight:600;padding:3px 10px;border-radius:999px}
 .svc .cost{position:absolute;top:16px;right:18px;font-style:italic;font-size:14px;color:var(--mute);white-space:nowrap}
 .svc h3{padding-right:7.5em}
@@ -160,12 +162,12 @@ a{color:inherit}.btn{display:inline-flex;align-items:center;justify-content:cent
   <h2>Services</h2>
   <p class="lede">I handle everything from one snapped lace to a glove that's been in the garage since little league.</p>
   <div class="svc">
-    <article class="main"><span class="tag">Most popular</span><span class="cost">$79+</span><h3>Full Restoration</h3><p>Everything in a Gamer Refresh plus a complete relace.</p><ul><li>Old laces cut out</li><li>Deep clean and condition</li><li>Full relace in your color</li></ul></article>
-    <article><span class="cost">$29+</span><h3>Gamer Refresh</h3><p>A quick touch-up before opening day.</p><ul><li>Deep clean</li><li>Condition the leather</li><li>Tighten up the laces</li></ul></article>
-    <article><span class="cost">$20+</span><h3>Lace Repair</h3><p>One broken lace? I'll swap it out. Heel, web, fingers, palm.</p></article>
-    <article><span class="cost">$25 each · $40 both</span><h3>Thumb &amp; Pinky Loops</h3><p>Worn-out or torn finger loops replaced.</p></article>
-    <article><span class="cost">By quote</span><h3>Leather Repair &amp; Dye Work</h3><p>Torn web or pocket leather, scuffs and faded color brought back.</p></article>
-    <article><span class="cost">$25/hour</span><h3>Break-In</h3><p>Stiff new glove? Worked in so it's ready for game day.</p></article>
+    <a href="#request" data-svc="Full Restoration (refresh + full relace)" class="main"><span class="tag">Most popular</span><span class="cost">$79+</span><h3>Full Restoration</h3><p>Everything in a Gamer Refresh plus a complete relace.</p><ul><li>Old laces cut out</li><li>Deep clean and condition</li><li>Full relace in your color</li></ul></a>
+    <a href="#request" data-svc="Gamer Refresh (clean, condition, tighten laces)"><span class="cost">$29+</span><h3>Gamer Refresh</h3><p>A quick touch-up before opening day.</p><ul><li>Deep clean</li><li>Condition the leather</li><li>Tighten up the laces</li></ul></a>
+    <a href="#request" data-svc="Lace repair"><span class="cost">$20+</span><h3>Lace Repair</h3><p>One broken lace? I'll swap it out. Heel, web, fingers, palm.</p></a>
+    <a href="#request" data-svc="Thumb/pinky loop replacement"><span class="cost">$25 each · $40 both</span><h3>Thumb &amp; Pinky Loops</h3><p>Worn-out or torn finger loops replaced.</p></a>
+    <a href="#request" data-svc="Leather repair / dye work"><span class="cost">By quote</span><h3>Leather Repair &amp; Dye Work</h3><p>Torn web or pocket leather, scuffs and faded color brought back.</p></a>
+    <a href="#request" data-svc="Break-in"><span class="cost">$25/hour</span><h3>Break-In</h3><p>Stiff new glove? Worked in so it's ready for game day.</p></a>
   </div>
   <div class="price"><b>Pricing:</b> My standard prices are listed above, but every glove is different, so I give you a free quote before I start any work. Send me your request with a couple of photos and I'll get back to you with a price. I take cash, Venmo or card. All orders have a 3% processing fee.</div>
   <ol class="steps">
@@ -389,6 +391,7 @@ const save=()=>{try{const d={svcs:boxes.filter(b=>b.checked).map(b=>b.value),rus
 const LACE=['Full Restoration (refresh + full relace)','Lace repair','Thumb/pinky loop replacement'];
 const laceShow=()=>{$('laceWrap').hidden=!boxes.some(b=>b.checked&&LACE.includes(b.value))};laceShow();
 $('f').addEventListener('input',save);$('f').addEventListener('change',laceShow);
+for(const a of document.querySelectorAll('.svc>a[data-svc]'))a.addEventListener('click',()=>{const b=boxes.find(x=>x.value===a.dataset.svc);if(b&&!b.checked){b.checked=true;laceShow();save()}});
 const fmtDate=s=>{if(!s)return'';const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})};
 let text='';
 $('f').addEventListener('submit',e=>{
