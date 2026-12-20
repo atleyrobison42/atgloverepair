@@ -279,7 +279,7 @@ input[type=file]{padding:10px;font-size:15px}
   </div>
   <div>
     <p class="rush" style="margin:0 0 14px;font-size:14px;color:var(--mute)"><b style="color:inherit">Super urgent?</b> Fill out the form, then text or call me at <a href="tel:+13852045430" style="color:inherit;text-decoration:underline">(385) 204-5430</a> so I see it right away.</p>
-    <form id="f" novalidate>
+    <form id="f" novalidate autocomplete="off">
       <div class="row">
         <label>Name <em>*</em><input id="name" name="name" autocomplete="name" required></label>
         <label>Phone <em>*</em><input id="phone" name="phone" type="tel" autocomplete="tel" required></label>
@@ -445,7 +445,10 @@ const slider=c=>{
   new MutationObserver(()=>{t.scrollLeft=0;upd()}).observe(t,{childList:true});   // videos redrawn from Instagram feed
   upd();
 };
-const FALLBACK={"updated": "2026-12-11T21:40:31Z#6", "reels": [{"title": "POV: dugout lace repair", "posted": "2026-12-11T21:40:31Z", "link": "https://www.instagram.com/reel/Dg0tzSRhb_o/", "video": "vid/ig1.mp4", "poster": "vid/ig1.jpg"}, {"title": "Wilson A2000 full restoration", "posted": "2026-12-09T01:33:34Z", "link": "https://www.instagram.com/reel/DgtaDO_h_rc/", "video": "vid/ig2.mp4", "poster": "vid/ig2.jpg"}, {"title": "How I film my glove restorations", "posted": "2026-12-08T07:37:07Z", "link": "https://www.instagram.com/reel/Dgre5PMyW0i/", "video": "vid/ig3.mp4", "poster": "vid/ig3.jpg"}, {"title": "Every old lace has to go", "posted": "2026-12-07T23:26:25Z", "link": "https://www.instagram.com/reel/DgqmvZxTLYL/", "video": "vid/ig4.mp4", "poster": "vid/ig4.jpg"}, {"title": "Look how much dirt comes off", "posted": "2026-12-07T23:25:07Z", "link": "https://www.instagram.com/reel/DgqmlrtNqWv/", "video": "vid/ig5.mp4", "poster": "vid/ig5.jpg"}, {"title": "Sound on for these lace pulls", "posted": "2026-12-07T23:21:51Z", "link": "https://www.instagram.com/reel/DgqmNvToNrz/", "video": "vid/ig6.mp4", "poster": "vid/ig6.jpg"}]};
+// Saved copies of recent reels (videos in vid/). Used when the live feed can't load, and to fill gaps in it.
+const FALLBACK={"updated": "2026-12-20#11", "reels": [{"title": "Wilson A2000 brought back to life", "posted": "2026-12-13T02:51:24Z", "link": "https://www.instagram.com/reel/Dg32ACVAwLd/", "video": "vid/ig7.mp4", "poster": "vid/ig7.jpg"}, {"title": "Every old lace has to go", "posted": "2026-12-13T02:48:56Z", "link": "https://www.instagram.com/reel/Dg3144Ros3a/", "video": "vid/ig8.mp4", "poster": "vid/ig8.jpg"}, {"title": "Look how much dirt comes off", "posted": "2026-12-13T02:48:04Z", "link": "https://www.instagram.com/reel/Dg31yPph1_f/", "video": "vid/ig9.mp4", "poster": "vid/ig9.jpg"}, {"title": "Sound on for these lace pulls", "posted": "2026-12-13T02:47:09Z", "link": "https://www.instagram.com/reel/Dg31rspBylp/", "video": "vid/ig10.mp4", "poster": "vid/ig10.jpg"}, {"title": "Prepping a brand new lace", "posted": "2026-12-13T02:46:04Z", "link": "https://www.instagram.com/reel/Dg31k4EBILz/", "video": "vid/ig11.mp4", "poster": "vid/ig11.jpg"}, {"title": "POV: dugout lace repair", "posted": "2026-12-11T21:40:31Z", "link": "https://www.instagram.com/reel/Dg0tzSRhb_o/", "video": "vid/ig1.mp4", "poster": "vid/ig1.jpg"}, {"title": "Wilson A2000 full restoration", "posted": "2026-12-09T01:33:34Z", "link": "https://www.instagram.com/reel/DgtaDO_h_rc/", "video": "vid/ig2.mp4", "poster": "vid/ig2.jpg"}, {"title": "How I film my glove restorations", "posted": "2026-12-08T07:37:07Z", "link": "https://www.instagram.com/reel/Dgre5PMyW0i/", "video": "vid/ig3.mp4", "poster": "vid/ig3.jpg"}, {"title": "Every old lace has to go", "posted": "2026-12-07T23:26:25Z", "link": "https://www.instagram.com/reel/DgqmvZxTLYL/", "video": "vid/ig4.mp4", "poster": "vid/ig4.jpg"}, {"title": "Look how much dirt comes off", "posted": "2026-12-07T23:25:07Z", "link": "https://www.instagram.com/reel/DgqmlrtNqWv/", "video": "vid/ig5.mp4", "poster": "vid/ig5.jpg"}, {"title": "Sound on for these lace pulls", "posted": "2026-12-07T23:21:51Z", "link": "https://www.instagram.com/reel/DgqmNvToNrz/", "video": "vid/ig6.mp4", "poster": "vid/ig6.jpg"}]};
+// Pinned reels always show first, in this order. Use the code from the reel link: instagram.com/reel/THIS_PART/
+const PINNED=['DgqmlrtNqWv','Dg31k4EBILz','Dg3144Ros3a'];
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const wire=()=>{for(const v of document.querySelectorAll('.vid')){
   const vid=v.querySelector('video'),b=v.querySelector('button');
@@ -456,16 +459,21 @@ const wire=()=>{for(const v of document.querySelectorAll('.vid')){
 const draw=list=>{const ok=u=>/^(https:\/\/|vid\/)/.test(u)?u:'';
   $('vids').innerHTML=list.slice(0,6).map(r=>`<div class="vid"><video src="${esc(ok(r.video))}" poster="${esc(ok(r.poster))}" playsinline loop preload="none"></video><button type="button" aria-label="Play ${esc(r.title)}"><span class="pl"></span>${esc(r.title)}<small>${esc(r.when)}</small></button>${ok(r.link)?`<a class="ig" href="${esc(r.link)}">View on Instagram</a>`:''}</div>`).join('');wire()};
 const ago=d=>{const t=new Date(d);if(isNaN(t))return'';const days=Math.floor((Date.now()-t)/864e5);return days<1?'Posted today':days<2?'Posted yesterday':days<30?'Posted '+days+' days ago':'Posted '+t.toLocaleDateString('en-US',{month:'short',day:'numeric'})};
-const show=data=>draw((data.reels||[]).map(r=>({...r,when:ago(r.posted)})));
+const code=u=>((String(u||'').match(/\/(?:reel|p)\/([^/?#]+)/)||[])[1]||'');
+// Pinned reels first, then the newest of the rest. Saved copies (local videos) are used when we have them and fill in anything the live feed is missing.
+const arrange=list=>{const by=new Map();for(const r of [...list,...FALLBACK.reels]){const k=code(r.link);if(k)by.set(k,{...(by.get(k)||{}),...r})}
+  const all=[...by.values()],pins=PINNED.map(k=>by.get(k)).filter(Boolean);
+  return [...pins,...all.filter(r=>!PINNED.includes(code(r.link))).sort((a,b)=>new Date(b.posted)-new Date(a.posted))].slice(0,6)};
+const show=data=>draw(arrange(data.reels||[]).map(r=>({...r,when:ago(r.posted)})));
 show(FALLBACK);
 for(const c of document.querySelectorAll('.sctl'))slider(c);
 // Live Instagram feed (Behold JSON feed). Falls back to the saved videos if it's empty or down.
 const BEHOLD_URL='https://feeds.behold.so/wz8aDI6lD9DsGmNepf2w';   // paste your Behold JSON feed URL here
-const fromBehold=d=>(d&&Array.isArray(d.posts)?d.posts:[]).filter(p=>p.mediaType==='VIDEO'||p.isReel).slice(0,6).map(p=>({
+const fromBehold=d=>(d&&Array.isArray(d.posts)?d.posts:[]).filter(p=>p.mediaType==='VIDEO'||p.isReel).map(p=>({
   title:String(p.prunedCaption||p.caption||'Watch on Instagram').split('\n')[0].replace(/#\S+/g,'').trim().slice(0,70)||'Watch on Instagram',
-  posted:p.timestamp,link:p.permalink,video:p.mediaUrl,
+  posted:String(p.timestamp||'').replace(/([+-]\d\d)(\d\d)$/,'$1:$2'),link:p.permalink,video:p.mediaUrl,
   poster:(p.sizes&&(p.sizes.medium||p.sizes.large||{}).mediaUrl)||p.thumbnailUrl||''}));
-const IGK='atg-ig-feed',IG_HOURS=6;   // each browser reuses the feed for 6 hours, so repeat visits don't use Behold views
+const IGK='atg-ig-feed2',IG_HOURS=6;   // each browser reuses the feed for 6 hours, so repeat visits don't use Behold views
 const igCached=()=>{try{const c=JSON.parse(localStorage.getItem(IGK)||'null');if(c&&c.src===BEHOLD_URL&&Date.now()-c.t<IG_HOURS*36e5&&c.reels&&c.reels.length>=3)return c.reels}catch(x){}return null};
 (BEHOLD_URL?(()=>{const c=igCached();if(c){show({reels:c});return Promise.resolve(true)}
   return fetch(BEHOLD_URL).then(r=>r.ok?r.json():null).then(d=>{const l=fromBehold(d);if(l.length>=3){show({reels:l});try{localStorage.setItem(IGK,JSON.stringify({t:Date.now(),src:BEHOLD_URL,reels:l}))}catch(x){}return true}}).catch(()=>{})})():Promise.resolve())
@@ -504,8 +512,10 @@ const drawGallery=d=>{
 })();
 const K='atg-request-draft',ids=['name','phone','email','glove','lace','heard','notes'];
 const boxes=[...document.querySelectorAll('#svcs input')];
-try{const d=JSON.parse(localStorage.getItem(K)||'null');if(d){ids.forEach(i=>{if(d[i])$(i).value=d[i]});boxes.forEach(b=>b.checked=(d.svcs||[]).includes(b.value));$('rush').checked=!!d.rush}}catch(e){}
-const save=()=>{try{const d={svcs:boxes.filter(b=>b.checked).map(b=>b.value),rush:$('rush').checked};ids.forEach(i=>d[i]=$(i).value);localStorage.setItem(K,JSON.stringify(d))}catch(e){}};
+// The form starts blank on every load/refresh: no saved draft, and the browser isn't allowed to refill it.
+try{localStorage.removeItem(K)}catch(e){}
+const save=()=>{};
+$('f').reset();addEventListener('pageshow',e=>{if(e.persisted){$('f').reset();laceShow()}});
 const LACE=['Full Restoration','Lace Repair','Thumb & Pinky Loops'];
 const laceShow=()=>{$('laceWrap').hidden=!boxes.some(b=>b.checked&&LACE.includes(b.value))};laceShow();
 $('f').addEventListener('input',save);$('f').addEventListener('change',laceShow);
