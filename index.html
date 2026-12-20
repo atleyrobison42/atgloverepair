@@ -139,6 +139,7 @@ a{color:inherit}.btn{display:inline-flex;align-items:center;justify-content:cent
     <div class="vids swipe" id="vids" aria-label="Latest Instagram videos, swipe for more"></div>
     <div class="sctl" data-for="vids"><button type="button" class="pv" aria-label="Previous">‹</button><button type="button" class="nx" aria-label="Next">›</button><span class="dots"></span></div>
     <a class="more" href="https://www.instagram.com/atgloverepair/">See everything on @atgloverepair →</a>
+    <div><a class="live" href="https://www.youtube.com/channel/UCP6C_dbRUfTxAzWgxRtKJUw/streams" target="_blank" rel="noopener"><span class="dot" aria-hidden="true"></span>I stream my repairs live on YouTube<span class="arr" aria-hidden="true">→</span></a></div>
   </div>
 </div></section>
 
@@ -679,6 +680,12 @@ footer{background:var(--card)}
 .band h2:not(.hero h2)::after{content:"";display:block;width:48px;height:4px;border-radius:2px;background:var(--seam);margin-top:12px}
 #gHead::after{display:block}
 .feed h2::after{display:none!important}
+.live{display:inline-flex;align-items:center;gap:10px;text-decoration:none;font-weight:600;font-size:15px;border-radius:999px;padding:10px 18px;transition:background .15s,border-color .15s,color .15s}
+.live .dot{width:10px;height:10px;border-radius:50%;background:#ff3b30;box-shadow:0 0 0 0 #ff3b3088;animation:livepulse 1.8s infinite;flex:none}
+.live .arr{transition:transform .15s}.live:hover .arr{transform:translateX(3px)}
+@keyframes livepulse{0%{box-shadow:0 0 0 0 #ff3b3088}70%{box-shadow:0 0 0 8px #ff3b3000}100%{box-shadow:0 0 0 0 #ff3b3000}}
+.hero .live{margin-top:14px;color:var(--bg);border:1.5px solid #f5f3ef55}.hero .live:hover{border-color:#ff3b30;background:#ff3b3018}
+.about .live{margin-top:18px;color:var(--ink);background:var(--bg);border:1.5px solid var(--line)}.about .live:hover{border-color:#ff3b30;color:#c4271e}
 input::placeholder,textarea::placeholder{color:#6f6a62;opacity:1}
 .pvbadge{position:fixed;left:12px;bottom:12px;z-index:99;background:var(--tan);color:var(--dark);font:700 13px Inter,sans-serif;padding:8px 14px;border-radius:999px;box-shadow:0 4px 14px #0003}
 </style>
