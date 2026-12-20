@@ -512,10 +512,11 @@ const drawGallery=d=>{
 })();
 const K='atg-request-draft',ids=['name','phone','email','glove','lace','heard','notes'];
 const boxes=[...document.querySelectorAll('#svcs input')];
-// The form starts blank on every load/refresh: no saved draft, and the browser isn't allowed to refill it.
-try{localStorage.removeItem(K)}catch(e){}
-const save=()=>{};
-$('f').reset();addEventListener('pageshow',e=>{if(e.persisted){$('f').reset();laceShow()}});
+// Remembers what someone typed for a few minutes (in case they refresh by accident), then the form starts blank again.
+const DRAFT_MIN=5;
+const restore=()=>{$('f').reset();try{const d=JSON.parse(localStorage.getItem(K)||'null');if(d&&Date.now()-(d.t||0)<DRAFT_MIN*6e4){ids.forEach(i=>{if(d[i])$(i).value=d[i]});boxes.forEach(b=>b.checked=(d.svcs||[]).includes(b.value));$('rush').checked=!!d.rush}else localStorage.removeItem(K)}catch(e){}};
+restore();addEventListener('pageshow',e=>{if(e.persisted){restore();laceShow()}});
+const save=()=>{try{const d={t:Date.now(),svcs:boxes.filter(b=>b.checked).map(b=>b.value),rush:$('rush').checked};ids.forEach(i=>d[i]=$(i).value);localStorage.setItem(K,JSON.stringify(d))}catch(e){}};
 const LACE=['Full Restoration','Lace Repair','Thumb & Pinky Loops'];
 const laceShow=()=>{$('laceWrap').hidden=!boxes.some(b=>b.checked&&LACE.includes(b.value))};laceShow();
 $('f').addEventListener('input',save);$('f').addEventListener('change',laceShow);
