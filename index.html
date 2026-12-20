@@ -360,6 +360,7 @@ input[type=file]{padding:10px;font-size:15px}
 .plogo:has(img) .wm{display:none}
 .pcard .tag{align-self:flex-start;font-size:13px;font-weight:600;border:1px solid #000;border-radius:999px;padding:4px 12px}
 .pcard p{margin:0;color:#222}
+.plink{color:var(--seamInk);font-weight:600;text-underline-offset:2px}.plink:hover{color:var(--navy)}
 .pcode{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:auto}
 .pcode button{font:700 16px/1 Inter,sans-serif;letter-spacing:.06em;padding:12px 16px;border:2px dashed var(--seam);border-radius:10px;background:#fff;color:var(--seamInk);cursor:pointer}
 .pcode button:hover{background:var(--seam);color:#fff;border-style:solid}
@@ -375,12 +376,12 @@ input[type=file]{padding:10px;font-size:15px}
     <div class="pcard">
       <a class="plogo" href="https://sarnasports.com" target="_blank" rel="noopener" aria-label="Sarna Sports website"><img src="img/partners/sarna.png" alt="Sarna Sports logo" loading="lazy" onerror="this.remove()"><span class="wm">Sarna Sports</span></a>
       <span class="tag">Glove care partner</span>
-      <p>The cleaner and conditioner I use on customer gloves. Wax-free, so the leather keeps breathing and doesn't get weighed down.</p>
+      <p>The glove products I use on customer gloves. Every glove I repair comes with a free sample of Sarna cleaner and conditioner.</p>
     </div>
     <div class="pcard">
       <a class="plogo" href="https://dubby.gg" target="_blank" rel="noopener" aria-label="Dubby Energy website"><img src="img/partners/dubby.png" alt="Dubby Energy logo" loading="lazy" onerror="this.remove()"><span class="wm">Dubby Energy</span></a>
       <span class="tag">Sponsor</span>
-      <p>Powdered energy drinks. Use my creator code at checkout on dubby.gg.</p>
+      <p>Powdered energy drinks. Use my creator code at checkout on <a class="plink" href="https://dubby.gg" target="_blank" rel="noopener">dubby.gg</a>.</p>
       <div class="pcode"><button type="button" data-code="ATGLOVEREPAIR" aria-label="Copy code ATGLOVEREPAIR">ATGLOVEREPAIR</button><small class="pmsg">Tap to copy</small></div>
     </div>
   </div>
