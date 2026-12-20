@@ -157,17 +157,18 @@ a{color:inherit}.btn{display:inline-flex;align-items:center;justify-content:cent
 .gal img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover}
 .gal figcaption{padding:12px 16px;font-size:15px}.gal figcaption b{display:block;font-size:16px}
 .gal figcaption span{color:var(--mute)}
+.gal figcaption .svs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}.gal figcaption .sv{font-style:normal;font-size:12px;font-weight:700;letter-spacing:.02em;text-transform:uppercase;background:var(--navy);color:#fff;padding:3px 10px;border-radius:999px}
 </style>
 <section class="band gal-sec" id="work"><div class="wrap">
   <h2>Before &amp; after</h2>
   <p class="lede">Same glove, same angle. Real customer gloves I've worked on in the last few months.</p>
   <div class="gal swipe" id="galS" aria-label="Before and after photos, swipe for more">
-    <figure><img src="img/a2000.webp" alt="Wilson A2000 before and after, front and back" loading="lazy" style="object-fit:contain;background:#fff"><figcaption><b>Wilson A2000</b><span>Clean, condition, full relace in dark grey</span></figcaption></figure>
-    <figure><img src="img/trapeze.webp" alt="Rawlings Trapeze before and after" loading="lazy"><figcaption><b>Rawlings Trapeze</b><span>Full restoration, black laces</span></figcaption></figure>
-    <figure><img src="img/easton.webp" alt="Easton glove before and after" loading="lazy"><figcaption><b>Easton</b><span>Full restoration, black laces</span></figcaption></figure>
-    <figure><img src="img/rawlings.webp" alt="Rawlings Heart of the Hide before and after" loading="lazy"><figcaption><b>Rawlings Heart of the Hide</b><span>Clean, condition, relace, dye work</span></figcaption></figure>
-    <figure><img src="img/marucci.webp" alt="Marucci glove before and after a single lace repair" loading="lazy"><figcaption><b>Marucci Capitol Series</b><span>Single lace repair at the heel</span></figcaption></figure>
-    <figure><img src="img/nokona.webp" alt="Nokona glove before and after" loading="lazy"><figcaption><b>Nokona</b><span>Full restoration, royal blue laces</span></figcaption></figure>
+    <figure><img src="img/a2000.webp" alt="Wilson A2000 before and after, front and back" loading="lazy" style="object-fit:contain;background:#fff"><figcaption><span class="svs"><i class="sv">Full Restoration</i></span><b>Wilson A2000</b><span>Clean, condition, full relace in dark grey</span></figcaption></figure>
+    <figure><img src="img/trapeze.webp" alt="Rawlings Trapeze before and after" loading="lazy"><figcaption><span class="svs"><i class="sv">Full Restoration</i></span><b>Rawlings Trapeze</b><span>Full restoration, black laces</span></figcaption></figure>
+    <figure><img src="img/easton.webp" alt="Easton glove before and after" loading="lazy"><figcaption><span class="svs"><i class="sv">Full Restoration</i></span><b>Easton</b><span>Full restoration, black laces</span></figcaption></figure>
+    <figure><img src="img/rawlings.webp" alt="Rawlings Heart of the Hide before and after" loading="lazy"><figcaption><span class="svs"><i class="sv">Full Restoration</i><i class="sv">Dye Work</i></span><b>Rawlings Heart of the Hide</b><span>Clean, condition, relace, dye work</span></figcaption></figure>
+    <figure><img src="img/marucci.webp" alt="Marucci glove before and after a single lace repair" loading="lazy"><figcaption><span class="svs"><i class="sv">Single Lace Repair</i></span><b>Marucci Capitol Series</b><span>Single lace repair at the heel</span></figcaption></figure>
+    <figure><img src="img/nokona.webp" alt="Nokona glove before and after" loading="lazy"><figcaption><span class="svs"><i class="sv">Full Restoration</i></span><b>Nokona</b><span>Full restoration, royal blue laces</span></figcaption></figure>
   </div>
   <div class="sctl" data-for="galS"><button type="button" class="pv" aria-label="Previous">‹</button><button type="button" class="nx" aria-label="Next">›</button><span class="dots"></span></div>
 </div></section>
@@ -519,13 +520,16 @@ const drawReviews=d=>{
   fetch(API+'?action=reviews').then(r=>r.ok?r.json():null).then(d=>{if(d&&d.ok){drawReviews(d);try{localStorage.setItem(RVK,JSON.stringify({t:Date.now(),d}))}catch(x){}}}).catch(()=>{});
 })();
 // Before & after gallery: newest collages from the "AT Glove Repair Website Gallery" Drive folder (via Apps Script),
-// shown in front of the saved photos. File names: "YYYY-MM-DD | Glove | Work done.jpg". Keeps the saved photos if it can't load.
+// shown in front of the saved photos. File names: "YYYY-MM-DD | Glove | Service: details.jpg" (service shown as a badge). Keeps the saved photos if it can't load.
 const GALLERY_API='https://script.google.com/macros/s/AKfycbxMejMKWEJFa4tmmZbffurMp9Mv2xgMC3pCPuSHKMntZ8NVwM7bGQ2bvSLC0BhN5HxS7g/exec';   // paste the Gallery Feed web app URL here (its own Apps Script, not the order/reviews one)
 const GLK='atg-gallery';
+// Work field = "Service" or "Service: details"; several services joined with " + " (e.g. "Full Restoration + Dye Work: black laces").
+const svcCap=w=>{const n=String(w||'').split(':')[0].split('+').map(x=>x.trim()).filter(Boolean);return n.length?'<span class="svs">'+n.map(x=>`<i class="sv">${esc(x)}</i>`).join('')+'</span>':''};
+const svcDet=w=>{const i=String(w||'').indexOf(':');return i<0?'':`<span>${esc(String(w).slice(i+1).trim())}</span>`};
 const drawGallery=d=>{
   if(!d||!d.ok||!Array.isArray(d.items))return;
   const g=$('galS');g.querySelectorAll('figure[data-live]').forEach(f=>f.remove());
-  const html=d.items.filter(x=>x&&/^[\w-]{10,}$/.test(x.id||'')).slice(0,12).map(x=>`<figure data-live><img src="https://drive.google.com/thumbnail?id=${x.id}&sz=w1200" alt="${esc(x.glove)} before and after" loading="lazy" style="object-fit:contain;background:#fff"><figcaption><b>${esc(x.glove)}</b><span>${esc(x.work)}</span></figcaption></figure>`).join('');
+  const html=d.items.filter(x=>x&&/^[\w-]{10,}$/.test(x.id||'')).slice(0,12).map(x=>`<figure data-live><img src="https://drive.google.com/thumbnail?id=${x.id}&sz=w1200" alt="${esc(x.glove)} before and after" loading="lazy" style="object-fit:contain;background:#fff"><figcaption>${svcCap(x.work)}<b>${esc(x.glove)}</b>${svcDet(x.work)}</figcaption></figure>`).join('');
   if(html)g.insertAdjacentHTML('afterbegin',html);
 };
 (()=>{try{const c=JSON.parse(localStorage.getItem(GLK)||'null');if(c&&Date.now()-c.t<36e5){drawGallery(c.d);return}}catch(x){}
