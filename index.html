@@ -238,6 +238,9 @@ a{color:inherit}.btn{display:inline-flex;align-items:center;justify-content:cent
 .revrow{display:flex;gap:14px 18px;flex-wrap:wrap;align-items:center;margin-top:26px}
 .revbtn{min-height:54px;padding:0 28px;font-size:17px;box-shadow:0 6px 18px #2457d640}
 .revbtn span{color:#ffc75a;font-size:19px}
+.orev{margin-top:18px;padding:18px;border:1px solid #e4e0d8;border-radius:12px;background:#faf8f4}
+.orev .revbtn{font-size:16px;padding:0 22px;white-space:nowrap}
+.orev p{margin:0 0 14px;line-height:1.45}
 .revnote{color:var(--mute);font-size:15px;max-width:40ch}
 
 </style>
@@ -579,6 +582,7 @@ $('f').addEventListener('submit',async e=>{
 const ORDER_API=API;
 const VENMO='atgloverepair';                // your Venmo business username, without the @
 const FEE=0.03;               // 3% processing fee on all orders
+const REVIEW_URL='https://search.google.com/local/writereview?placeid=ChIJiWUjP6Z_fGURbJkmLfopUSk';
 const STEPS=['Request received','Quote sent','In progress','Ready for pickup','Complete'];
 const stepOf=st=>{st=String(st||'').toLowerCase();if(/request|new/.test(st))return 0;if(/pick(ed)? ?up|complete|done/.test(st)&&!/ready/.test(st))return 4;if(/ready/.test(st))return 3;if(/progress|clean|lac|condition|dye|repair|work/.test(st))return 2;if(/quote|drop|receiv|in shop|checked in/.test(st))return 1;return 0};
 const money=n=>isNaN(n)||n===''?'':'$'+Number(n).toFixed(2).replace(/\.00$/,'');
@@ -601,6 +605,7 @@ const showOrder=(o,demo)=>{
       <span class="big">Total</span><span class="r big">${tot?esc(money(cardTot)):'—'}</span>
     </div>
     <div class="pay">${paid?'<span class="paid">Paid, thank you!</span>':tot?(venmo?`<a class="btn red" href="${esc(venmo)}">Pay ${esc(money(cardTot))} with Venmo</a>`:'<span class="paid" style="background:#f3f3f3;color:#000">Venmo link coming soon</span>')+'<small>You can also pay with cash or card at pickup.</small>':'<small>I\'ll add your total once I\'ve looked at your glove.</small>'}</div>
+    ${k===4?`<div class="orev"><p><b>Thanks for trusting me with your glove!</b> If you're happy with it, a quick Google review helps my small business a ton.</p><a class="btn red revbtn" href="${REVIEW_URL}" target="_blank" rel="noopener"><span aria-hidden="true">★</span> Leave me a Google review</a></div>`:''}
     ${demo?'<p class="demo">This is a sample order to show how the page works. Real orders show up once the site is connected to my order sheet.</p>':''}
   </div>`;
 };
