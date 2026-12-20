@@ -443,6 +443,20 @@ const drawReviews=d=>{
   if(!API)return;
   fetch(API+'?action=reviews').then(r=>r.ok?r.json():null).then(d=>{if(d&&d.ok){drawReviews(d);try{localStorage.setItem(RVK,JSON.stringify({t:Date.now(),d}))}catch(x){}}}).catch(()=>{});
 })();
+// Before & after gallery: newest collages from the "AT Glove Repair Website Gallery" Drive folder (via Apps Script),
+// shown in front of the saved photos. File names: "YYYY-MM-DD | Glove | Work done.jpg". Keeps the saved photos if it can't load.
+const GALLERY_API='https://script.google.com/macros/s/AKfycbxMejMKWEJFa4tmmZbffurMp9Mv2xgMC3pCPuSHKMntZ8NVwM7bGQ2bvSLC0BhN5HxS7g/exec';   // paste the Gallery Feed web app URL here (its own Apps Script, not the order/reviews one)
+const GLK='atg-gallery';
+const drawGallery=d=>{
+  if(!d||!d.ok||!Array.isArray(d.items))return;
+  const g=$('galS');g.querySelectorAll('figure[data-live]').forEach(f=>f.remove());
+  const html=d.items.filter(x=>x&&/^[\w-]{10,}$/.test(x.id||'')).slice(0,12).map(x=>`<figure data-live><img src="https://drive.google.com/thumbnail?id=${x.id}&sz=w1200" alt="${esc(x.glove)} before and after" loading="lazy" style="object-fit:contain;background:#fff"><figcaption><b>${esc(x.glove)}</b><span>${esc(x.work)}</span></figcaption></figure>`).join('');
+  if(html)g.insertAdjacentHTML('afterbegin',html);
+};
+(()=>{try{const c=JSON.parse(localStorage.getItem(GLK)||'null');if(c&&Date.now()-c.t<36e5){drawGallery(c.d);return}}catch(x){}
+  if(!GALLERY_API)return;
+  fetch(GALLERY_API).then(r=>r.ok?r.json():null).then(d=>{if(d&&d.ok){drawGallery(d);try{localStorage.setItem(GLK,JSON.stringify({t:Date.now(),d}))}catch(x){}}}).catch(()=>{});
+})();
 const K='atg-request-draft',ids=['name','phone','email','glove','lace','heard','notes'];
 const boxes=[...document.querySelectorAll('#svcs input')];
 try{const d=JSON.parse(localStorage.getItem(K)||'null');if(d){ids.forEach(i=>{if(d[i])$(i).value=d[i]});boxes.forEach(b=>b.checked=(d.svcs||[]).includes(b.value));$('rush').checked=!!d.rush}}catch(e){}
