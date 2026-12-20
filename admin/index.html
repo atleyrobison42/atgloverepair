@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>AT Glove Repair Admin</title>
+<link rel="icon" href="../img/logo-black.png">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@112,800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;min-width:0}
+:root{--ink:#000;--mute:#5a5a5a;--line:#e3e3e3;--card:#f6f6f6;--blue:#2456d6;--navy:#13265a;--corn:#6495ed}
+body{margin:0;background:#fff;color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif}
+h1,h2{font-family:Archivo,Inter,sans-serif;font-stretch:112%;font-weight:800;margin:0;line-height:1.1}
+button,input,select,textarea{font:inherit;color:inherit}
+.btn{min-height:40px;padding:0 16px;border-radius:999px;border:1.5px solid #000;background:#fff;font-weight:600;cursor:pointer;white-space:nowrap;transition:background .15s,color .15s}
+.btn:hover{background:#000;color:#fff}.btn.blue{background:var(--blue);border-color:var(--blue);color:#fff}.btn.blue:hover{background:var(--navy);border-color:var(--navy)}
+.btn:disabled{opacity:.4;cursor:default}
+header{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px;padding:12px max(4vw,14px)}
+header h1{font-size:20px;margin-right:auto;display:flex;align-items:center;gap:10px;white-space:nowrap}header h1 img{width:38px;height:38px;flex:none}header h1 span{font-family:Inter;font-weight:500;font-stretch:100%;color:var(--mute);font-size:15px}
+.btn.red{border-color:#c62828;color:#c62828}.btn.red:hover{background:#c62828;color:#fff}
+#mYes.danger{background:#c62828;border-color:#c62828}#mYes.danger:hover{background:#8e1b1b;border-color:#8e1b1b}
+.btn.ic{display:inline-flex;align-items:center;gap:6px}.btn.ic svg{width:18px;height:18px;flex:none}
+@media(max-width:600px){header{gap:8px;padding:10px 14px}header h1 b{display:none}header h1 span{font-family:Archivo,Inter,sans-serif;font-stretch:112%;font-weight:800;color:var(--ink);font-size:20px}
+  .btn .lbl{display:none}.btn.ic{width:42px;height:42px;min-height:42px;padding:0;justify-content:center}#newBtn{min-height:42px;padding:0 14px}
+  .chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -14px;padding:0 14px}.chips::-webkit-scrollbar{display:none}.chip{flex:none}
+  .stat{padding:12px 14px}.stat b{font-size:22px}}
+main{padding:20px max(4vw,14px) 60px;max-width:1240px;margin:0 auto}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.stat{border:1px solid var(--line);border-radius:14px;padding:14px 16px;cursor:pointer}.stat:hover{border-color:#000}
+.stat b{display:block;font-size:26px;font-family:Archivo,sans-serif;font-stretch:112%}.stat span{color:var(--mute);font-size:13px}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:22px 0 12px}
+.tools input{flex:1 1 220px;min-height:42px;border:1.5px solid var(--line);border-radius:10px;padding:0 12px;font-size:16px}
+.tools input:focus,.f input:focus,.f select:focus,.f textarea:focus{outline:none;border-color:var(--blue)}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{min-height:34px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:#fff;cursor:pointer;font-size:14px}
+.chip:hover{border-color:#000}.chip.on{background:#000;color:#fff;border-color:#000}
+table{width:100%;border-collapse:collapse}
+th{text-align:left;font-size:12px;color:var(--mute);font-weight:500;padding:8px 10px;border-bottom:1px solid var(--line)}
+td{padding:12px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+tbody tr{cursor:pointer}tbody tr:hover{background:var(--card)}
+td.r,th.r{text-align:right;white-space:nowrap}
+.sub{color:var(--mute);font-size:13px}
+.pill{display:inline-block;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap;background:#eee}
+.s0{background:#fff4d6;color:#7a5300}.s1{background:#e8f0ff;color:var(--navy)}.s2{background:#dfe8fb;color:#1f4fc4}.s3{background:var(--blue);color:#fff}.s4{background:#000;color:#fff}
+.paid{color:#1a7f37;font-weight:600}.unpaid{color:#b3261e;font-weight:600}
+.empty{padding:40px;text-align:center;color:var(--mute)}
+@media(max-width:760px){.stats{grid-template-columns:1fr 1fr}thead{display:none}tr{display:grid;grid-template-columns:1fr auto;padding:10px 0;border-bottom:1px solid var(--line)}td{border:0;padding:2px 4px}td.hide-m{display:none}}
+
+/* drawer */
+.veil{position:fixed;inset:0;background:#0006;z-index:10;display:none}.veil.on{display:block}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(560px,100%);background:#fff;z-index:11;transform:translateX(100%);transition:transform .2s;overflow-y:auto;padding:20px 22px 40px}
+.drawer.on{transform:none}
+.dh{display:flex;justify-content:space-between;align-items:start;gap:10px}
+.x{width:40px;height:40px;border-radius:50%;border:1.5px solid #000;background:#fff;font-size:20px;cursor:pointer}.x:hover{background:#000;color:#fff}
+.sec{margin-top:22px;padding-top:18px;border-top:1px solid var(--line)}
+.sec h3{margin:0 0 10px;font-size:15px}
+.steps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.step{min-height:54px;border-radius:10px;border:1.5px solid var(--line);background:#fff;cursor:pointer;font-size:12px;font-weight:600;padding:6px;line-height:1.2}
+.step:hover{border-color:#000}.step.on{background:var(--blue);border-color:var(--blue);color:#fff}.step.done{border-color:var(--corn);color:var(--navy)}
+.f{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.f label{display:grid;gap:4px;font-size:13px;font-weight:600}
+.f .full{grid-column:1/-1}
+.f input,.f select,.f textarea{min-height:42px;border:1.5px solid var(--line);border-radius:10px;padding:8px 10px;font-size:16px;font-weight:400;background:#fff}
+.f textarea{min-height:90px;resize:vertical}
+.ck[hidden]{display:none!important}.ck{display:flex!important;align-items:center;gap:8px;font-weight:500!important}
+.ck input{width:20px;min-height:20px;height:20px;accent-color:#000}
+.tot{background:var(--card);border-radius:12px;padding:12px 14px;display:grid;grid-template-columns:1fr auto;gap:4px 12px;font-size:14px}
+.tot b{font-size:18px}
+.hist{font-size:14px;color:var(--mute)}.hist div{padding:3px 0}
+.mails{margin-top:12px;display:grid;gap:8px}
+.mails details{border:1px solid var(--line);border-radius:12px;padding:10px 14px}
+.mails summary{cursor:pointer;list-style:none;display:grid;gap:2px}.mails summary::-webkit-details-marker{display:none}
+.mails summary b{font-size:14px}.mails summary span{font-size:12px;color:var(--mute)}
+.mails details[open] summary{margin-bottom:8px}
+.mails pre{white-space:pre-wrap;font:14px/1.55 Inter,sans-serif;margin:0;color:var(--ink);background:var(--card);border-radius:8px;padding:10px 12px;max-height:340px;overflow:auto}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#000;color:#fff;padding:12px 18px;border-radius:12px;z-index:20;max-width:90vw;display:none;font-size:14px}
+.toast.on{display:block}.toast.err{background:#b3261e}
+.modal{position:fixed;inset:0;z-index:30;background:#0006;display:none;place-items:center;padding:16px}.modal.on{display:grid}
+.modal>div{background:#fff;border-radius:16px;padding:22px;max-width:420px;width:100%}
+.loading{padding:60px;text-align:center;color:var(--mute)}
+#lock{position:fixed;inset:0;z-index:50;background:#fff;display:grid;place-items:center;padding:20px}
+#lock form{width:min(360px,100%);display:grid;gap:14px;text-align:center}
+#lock img{width:96px;height:96px;margin:0 auto}
+#lock input{min-height:50px;border:1.5px solid var(--line);border-radius:12px;padding:0 14px;font-size:18px;text-align:center;letter-spacing:.08em}
+#lock input:focus{outline:none;border-color:var(--blue)}
+#lock .btn{min-height:50px;font-size:16px}
+#lockErr{color:#b3261e;min-height:1.2em;margin:0;font-size:14px}
+body.unlocked #lock{display:none}
+body:not(.unlocked) header,body:not(.unlocked) main{visibility:hidden}
+</style>
+</head>
+<body>
+<div id="lock"><form id="lockForm" autocomplete="off">
+  <img src="../img/logo-black.png" alt="AT Glove Repair">
+  <h1 style="font-size:24px">Admin</h1>
+  <input id="pass" type="password" placeholder="Passcode" aria-label="Passcode" autocomplete="current-password" required>
+  <button class="btn blue" type="submit" id="unlock">Unlock</button>
+  <p id="lockErr" role="alert"></p>
+  <a href="../" style="font-size:14px;color:var(--mute)">← Back to atgloverepair.com</a>
+</form></div>
+<header>
+  <h1><img src="../img/logo-black.png" alt=""><b>AT Glove Repair</b> <span>Admin</span></h1>
+  <button class="btn ic" id="refresh" aria-label="Refresh" title="Refresh"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="lbl">Refresh</span></button>
+  <button class="btn ic" id="logout" aria-label="Lock" title="Lock"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2.2"/></svg><span class="lbl">Lock</span></button>
+  <button class="btn blue" id="newBtn">+ New<span class="lbl">&nbsp;order</span></button>
+</header>
+<main>
+  <div class="stats" id="stats"></div>
+  <div class="tools">
+    <input id="q" type="search" placeholder="Search name, glove, order #, email, phone">
+    <div class="chips" id="chips"></div>
+  </div>
+  <div id="list"><div class="loading">Loading orders…</div></div>
+</main>
+
+<div class="veil" id="veil"></div>
+<aside class="drawer" id="drawer" aria-label="Order details"></aside>
+
+<div class="modal" id="modal"><div>
+  <h2 id="mTitle" style="font-size:20px"></h2>
+  <p id="mText" style="color:var(--mute)"></p>
+  <label class="ck" id="mEmailWrap" style="margin:6px 0 4px;display:flex;gap:8px;align-items:center"><input type="checkbox" id="mEmail" checked style="width:20px;height:20px;accent-color:#000">Email the customer about it</label>
+  <div class="row"><button class="btn" id="mNo">Cancel</button><button class="btn blue" id="mYes">Yes, change it</button></div>
+</div></div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=t=>String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const PAY=['','venmo','cash','card','zelle','apple cash'];
+const STATUSES=['Request received','Quote sent','In progress','Ready for pickup','Complete'];
+let DATA={orders:[],statuses:STATUSES,hasRush:false,fee:.03},filter='active',q='',cur=null;
+const money=n=>n===''||n==null||isNaN(n)?'—':'$'+Number(n).toFixed(2).replace(/\.00$/,'');
+const idx=s=>{s=String(s||'').toLowerCase();const L=DATA.statuses.map(x=>x.toLowerCase());let i=L.indexOf(s);if(i>-1)return i;
+  if(/request/.test(s))return 0;if(/quote|receiv/.test(s))return 1;if(/progress/.test(s))return 2;if(/ready/.test(s))return 3;if(/complete|picked/.test(s))return 4;return -1};
+const FEE_START=new Date(2026,11,12);
+const feeOf=o=>{if(typeof o.fee==='number')return o.fee;const s=String(o.date||'').trim();if(!s)return DATA.fee;
+  const m=s.match(/^(\d{1,2})\/(\d{1,2})(?:\/(\d{2,4}))?$/);let d=m?new Date(m[3]?(+m[3]<100?2000+ +m[3]:+m[3]):2026,m[1]-1,+m[2]):new Date(s);
+  return isNaN(d)?DATA.fee:d>=FEE_START?DATA.fee:0};
+const total=o=>o.price===''?'':Math.round((Number(o.price)+Number(o.rush||0))*(1+feeOf(o))*100)/100;
+const toast=(m,err)=>{const t=$('toast');t.textContent=m;t.className='toast on'+(err?' err':'');clearTimeout(t._h);t._h=setTimeout(()=>t.className='toast',4200)};
+const ADMIN_API='https://script.google.com/macros/s/AKfycbxWyI9LZrr1HsuH51pIZ_w52DC5x2XtDMPgoYNTnyD4CGEC85iUDrUlNjHZ5uAr04xy/exec';   // Apps Script web app URL for the admin (email automation project)
+const TK='atg-admin-token';
+const getTok=()=>{try{const t=JSON.parse(localStorage.getItem(TK)||'null');return t&&Date.now()<t.exp?t.v:''}catch(x){return ''}};
+const setTok=v=>{try{v?localStorage.setItem(TK,JSON.stringify({v,exp:Date.now()+6*36e5})):localStorage.removeItem(TK)}catch(x){}};
+const post=body=>fetch(ADMIN_API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)}).then(r=>r.json());
+const lockUp=msg=>{setTok('');document.body.classList.remove('unlocked');$('lockErr').textContent=msg||'';$('pass').value='';setTimeout(()=>$('pass').focus(),50)};
+const call=async(fn,...args)=>{const d=await post({action:fn,token:getTok(),args});
+  if(d&&d.ok)return d.data;if(d&&d.error==='auth'){lockUp('Your session ended. Enter the passcode again.');throw new Error('Locked')}
+  throw new Error((d&&d.error)||'Something went wrong.')};
+
+function load(keep){
+  return call('adminGetOrders').then(d=>{DATA=d;DATA.statuses=STATUSES;render();if(keep&&cur){const o=DATA.orders.find(x=>x.order===cur.order);if(o)openOrder(o)}}).catch(e=>{$('list').innerHTML='<div class="empty">Couldn\'t load orders: '+esc(e.message)+'</div>'});
+}
+
+function render(){
+  const O=DATA.orders;
+  const active=O.filter(o=>idx(o.status)!==4);
+  const owed=O.filter(o=>!o.paid&&o.price!==''&&idx(o.status)>=3).reduce((a,o)=>a+total(o),0);
+  $('stats').innerHTML=[
+    ['active','Active orders',active.length],
+    ['s0','New requests',O.filter(o=>idx(o.status)===0).length],
+    ['s3','Ready for pickup',O.filter(o=>idx(o.status)===3).length],
+    ['unpaid','Owed (ready or done, unpaid)',money(owed)]
+  ].map(([k,l,v])=>`<div class="stat" data-f="${k}"><b>${esc(v)}</b><span>${esc(l)}</span></div>`).join('');
+  const chips=[['active','Active'],['all','All'],...DATA.statuses.map((s,i)=>['s'+i,s]),['unpaid','Unpaid']];
+  $('chips').innerHTML=chips.map(([k,l])=>`<button class="chip${filter===k?' on':''}" data-f="${k}">${esc(l)}</button>`).join('');
+  const qq=q.toLowerCase();
+  const list=O.filter(o=>{
+    const i=idx(o.status);
+    if(filter==='active'&&i===4)return false;
+    if(filter==='unpaid'&&(o.paid||o.price===''))return false;
+    if(/^s\d$/.test(filter)&&i!==+filter[1])return false;
+    return !qq||[o.order,o.customer,o.glove,o.email,o.contact,o.service].join(' ').toLowerCase().includes(qq);
+  });
+  $('list').innerHTML=list.length?`<table><thead><tr><th>Order</th><th>Customer</th><th class="hide-m">Glove / service</th><th>Status</th><th class="r">Total</th></tr></thead><tbody>${list.map(o=>{const i=idx(o.status);return `<tr data-o="${esc(o.order)}">
+    <td><b>#${esc(o.order)}</b><div class="sub">${esc(o.date)}</div></td>
+    <td>${esc(o.customer)}<div class="sub">${esc(o.glove)}</div></td>
+    <td class="hide-m">${esc(o.glove)}<div class="sub">${esc(o.service)}${o.rush?' · RUSH':''}</div></td>
+    <td><span class="pill s${i}">${esc(i>-1?STATUSES[i]:(o.status||'No status'))}</span></td>
+    <td class="r">${esc(money(total(o)))}<div class="sub ${o.paid?'paid':o.price!==''?'unpaid':''}">${o.paid?'Paid':o.price!==''?'Unpaid':'Needs quote'}</div></td></tr>`}).join('')}</tbody></table>`:'<div class="empty">No orders here.</div>';
+}
+
+function field(k,l,v,type,extra){return `<label class="${extra||''}">${esc(l)}<input id="e_${k}" type="${type||'text'}" value="${esc(v)}"${type==='number'?' step="0.01" min="0" inputmode="decimal"':''}></label>`}
+
+function openOrder(o){
+  cur=o;const i=idx(o.status);
+  $('drawer').innerHTML=`
+  <div class="dh"><div><h2 style="font-size:24px">#${esc(o.order)} · ${esc(o.customer)}</h2><div class="sub">${esc(o.glove)} · ordered ${esc(o.date)}</div></div><button class="x" id="close" aria-label="Close">×</button></div>
+  <div class="sec" style="border:0;padding-top:0"><h3>Status <span class="sub" style="font-weight:400">(clicking one emails the customer, like changing it in the sheet)</span></h3>
+    <div class="steps">${DATA.statuses.map((s,k)=>`<button class="step ${k===i?'on':k<i?'done':''}" data-s="${esc(s)}">${esc(s)}</button>`).join('')}</div></div>
+  <div class="sec"><h3>Order</h3><div class="f">
+    ${field('customer','Customer',o.customer)}${field('contact','Phone',o.contact,'tel')}
+    ${field('email','Email',o.email,'email','full')}
+    ${field('glove','Glove',o.glove)}${field('service','Service',o.service)}
+    ${field('price','Price ($)',o.price,'number')}
+    ${DATA.hasRush?field('rush','Rush fee ($)',o.rush||'','number'):'<span></span>'}
+    <label>Payment method<select id="e_payment">${PAY.map(p=>`<option value="${p}"${p===String(o.payment||'').toLowerCase()?' selected':''}>${p?p[0].toUpperCase()+p.slice(1):''}</option>`).join('')}${o.payment&&!PAY.includes(String(o.payment).toLowerCase())?`<option selected>${esc(o.payment)}</option>`:''}</select></label>
+    <label class="ck" style="align-self:end;min-height:42px"><input type="checkbox" id="e_paid"${o.paid?' checked':''}>Paid</label>
+    <label class="full">Notes<textarea id="e_notes">${esc(o.notes)}</textarea></label>
+  </div>
+  <div class="tot" style="margin-top:12px" id="tot"></div>
+  <div class="row"><button class="btn blue" id="save">Save changes</button></div></div>
+  <div class="sec"><h3>Email history</h3><div class="hist">
+    <div>Last status email: <b>${esc(o.lastStatus||'none yet')}</b>${o.lastDate?' · '+esc(o.lastDate):''}</div>
+    <div>90-day follow-up: ${o.fuSent?'<b>sent</b> '+esc(o.fuDate):'not sent yet'}</div></div>
+    <div id="mails" class="mails"><p class="sub">Loading emails…</p></div></div>
+  <div class="sec"><h3>Send a custom email</h3><div class="f">
+    <label class="full">Subject<input id="c_subj" placeholder="e.g. Quick question about your glove"></label>
+    <label class="full">Message<textarea id="c_msg" placeholder="Starts with “Hey ${esc(String(o.customer).split(' ')[0])},” and ends with your signature and order #."></textarea></label></div>
+    <div class="row"><button class="btn" id="sendMail">Send email</button></div></div>
+  <div class="sec"><h3>Delete order</h3><p class="sub">Removes this order from your Google Sheet for good. No email goes to the customer.</p>
+    <div class="row"><button class="btn red" id="delOrder">Delete order #${esc(o.order)}</button></div></div>`;
+  $('delOrder').onclick=()=>askDelete(o);
+  const upd=()=>{const p=parseFloat($('e_price').value),r=DATA.hasRush?parseFloat($('e_rush').value)||0:Number(o.rush||0);
+    $('tot').innerHTML=isNaN(p)?'<span>Total</span><span>Needs a price</span>':`<span>Service</span><span>${money(p)}</span>${r?`<span>Rush</span><span>${money(r)}</span>`:''}${feeOf(o)?`<span>3% fee</span><span>${money((p+r)*feeOf(o))}</span>`:''}<b>Total</b><b>${money((p+r)*(1+feeOf(o)))}</b>`};
+  upd();$('e_price').addEventListener('input',upd);if(DATA.hasRush)$('e_rush').addEventListener('input',upd);
+  $('close').onclick=closeDrawer;
+  $('save').onclick=async()=>{const b=$('save');b.disabled=true;
+    const f={customer:$('e_customer').value.trim(),contact:$('e_contact').value.trim(),email:$('e_email').value.trim(),glove:$('e_glove').value.trim(),service:$('e_service').value.trim(),price:$('e_price').value.trim(),payment:$('e_payment').value,paid:$('e_paid').checked,notes:$('e_notes').value};
+    if(DATA.hasRush)f.rush=$('e_rush').value.trim();
+    try{toast(await call('adminSaveOrder',o.row,o.order,f));await load(true)}catch(e){toast(e.message,true)}b.disabled=false};
+  $('sendMail').onclick=async()=>{const b=$('sendMail');b.disabled=true;
+    try{toast(await call('adminSendCustomEmail',o.row,o.order,$('c_subj').value,$('c_msg').value));$('c_subj').value='';$('c_msg').value='';await load(true)}catch(e){toast(e.message,true)}b.disabled=false};
+  for(const s of $('drawer').querySelectorAll('.step'))s.onclick=()=>askStatus(o,s.dataset.s);
+  $('veil').classList.add('on');$('drawer').classList.add('on');
+  loadMails(o);
+}
+async function loadMails(o){
+  const box=$('mails');if(!box)return;
+  if(!o.email){box.innerHTML='<p class="sub">No email address on this order.</p>';return}
+  try{const list=await call('adminGetEmails',o.row,o.order);if(!cur||cur.order!==o.order)return;
+    box.innerHTML=list.length?list.map((m,i)=>`<details${i===0?' open':''}><summary><b>${esc(m.subject||'(no subject)')}</b><span>${esc(m.date)}</span></summary><pre>${esc(m.body)}</pre></details>`).join(''):'<p class="sub">No emails sent to this customer yet.</p>'}
+  catch(e){if(cur&&cur.order===o.order)box.innerHTML='<p class="sub">Couldn\'t load emails: '+esc(e.message)+'</p>'}
+}
+function closeDrawer(){$('veil').classList.remove('on');$('drawer').classList.remove('on');cur=null}
+
+function askDelete(o){
+  $('mTitle').textContent='Delete order #'+o.order+'?';
+  $('mText').textContent='This deletes '+(o.customer||'this customer')+'’s order'+(o.glove?' ('+o.glove+')':'')+' from your Google Sheet. It can’t be undone from here.';
+  $('mEmailWrap').hidden=true;$('mYes').textContent='Yes, delete it';$('mYes').classList.add('danger');
+  $('modal').classList.add('on');
+  $('mNo').onclick=()=>$('modal').classList.remove('on');
+  $('mYes').onclick=async()=>{$('modal').classList.remove('on');toast('Deleting…');
+    try{toast(await call('adminDeleteOrder',o.row,o.order));closeDrawer();await load()}catch(e){toast(e.message,true)}};
+}
+function askStatus(o,s){
+  $('mYes').textContent='Yes, change it';$('mYes').classList.remove('danger');
+  $('mTitle').textContent='Change #'+o.order+' to “'+s+'”?';
+  const noMail=idx(s)===0||idx(s)===2,first=String(o.customer).split(' ')[0];
+  const isQuote=idx(s)===1,noPrice=o.price===''||o.price==null||!Number(o.price);
+  if(isQuote&&noPrice){toast('Add a price below and tap Save changes, then set it to “'+s+'”.',true);return}
+  $('mText').textContent=noMail?'There is no email for this status.':isQuote?'This emails '+first+' a quote for '+money(total(o))+(feeOf(o)?' (including the 3% fee)':'')+', the same as changing it in the sheet.':'This sends '+first+' the “'+s+'” email, the same as changing it in the sheet.';
+  $('mEmailWrap').hidden=noMail;$('mEmail').checked=true;
+  $('modal').classList.add('on');
+  $('mNo').onclick=()=>$('modal').classList.remove('on');
+  $('mYes').onclick=async()=>{$('modal').classList.remove('on');toast('Updating…');
+    try{toast(await call('adminSetStatus',o.row,o.order,s,!noMail&&$('mEmail').checked));await load(true)}catch(e){toast(e.message,true)}};
+}
+
+function newOrder(){
+  cur=null;
+  $('drawer').innerHTML=`<div class="dh"><h2 style="font-size:24px">New order</h2><button class="x" id="close" aria-label="Close">×</button></div>
+  <p class="sub">For gloves that come in by text, DM or in person. It gets an order number like the website ones.</p>
+  <div class="f" style="margin-top:14px">${field('customer','Customer *','')}${field('contact','Phone','','tel')}${field('email','Email','','email','full')}
+  ${field('glove','Glove','')}${field('service','Service','')}${field('price','Price ($)','','number')}
+  ${DATA.hasRush?field('rush','Rush fee ($)','','number'):'<span></span>'}
+  <label>Starting status<select id="e_status">${DATA.statuses.map((s,k)=>`<option${k===0?' selected':''}>${esc(s)}</option>`).join('')}</select></label>
+  <label>Payment method<select id="e_payment">${PAY.map(p=>`<option value="${p}">${p?p[0].toUpperCase()+p.slice(1):''}</option>`).join('')}</select></label>
+  <label class="full">Notes<textarea id="e_notes"></textarea></label></div>
+  <div class="row"><button class="btn blue" id="add">Add order</button></div>`;
+  $('close').onclick=closeDrawer;
+  $('add').onclick=async()=>{const b=$('add');b.disabled=true;
+    const f={customer:$('e_customer').value.trim(),contact:$('e_contact').value.trim(),email:$('e_email').value.trim(),glove:$('e_glove').value.trim(),service:$('e_service').value.trim(),price:$('e_price').value.trim(),payment:$('e_payment').value,status:$('e_status').value,notes:$('e_notes').value};
+    if(DATA.hasRush)f.rush=$('e_rush').value.trim();
+    try{toast(await call('adminAddOrder',f));closeDrawer();await load()}catch(e){toast(e.message,true)}b.disabled=false};
+  $('veil').classList.add('on');$('drawer').classList.add('on');
+}
+
+document.addEventListener('click',e=>{
+  const f=e.target.closest('[data-f]');if(f){filter=f.dataset.f;render();return}
+  const r=e.target.closest('tr[data-o]');if(r){const o=DATA.orders.find(x=>x.order===r.dataset.o);if(o)openOrder(o)}
+});
+$('veil').onclick=closeDrawer;
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){$('modal').classList.remove('on');closeDrawer()}});
+$('q').addEventListener('input',e=>{q=e.target.value;render()});
+$('refresh').onclick=()=>{toast('Refreshing…');load(true).then(()=>toast('Up to date'))};
+$('newBtn').onclick=newOrder;
+$('logout').onclick=()=>{post({action:'logout',token:getTok()}).catch(()=>{});lockUp('Locked.')};
+$('lockForm').addEventListener('submit',async e=>{e.preventDefault();const b=$('unlock');b.disabled=true;$('lockErr').textContent='';
+  try{const d=await post({action:'login',passcode:$('pass').value});
+    if(d&&d.ok){setTok(d.token);$('pass').value='';document.body.classList.add('unlocked');load()}else $('lockErr').textContent=(d&&d.error)||'Wrong passcode.'}
+  catch(x){$('lockErr').textContent='Could not reach the server. Try again.'}b.disabled=false});
+if(getTok()){document.body.classList.add('unlocked');load()}else setTimeout(()=>$('pass').focus(),50);
+}
+</script>
+</body>
+</html>
