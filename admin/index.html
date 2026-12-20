@@ -141,6 +141,17 @@ const feeOf=o=>{if(typeof o.fee==='number')return o.fee;const s=String(o.date||'
   const m=s.match(/^(\d{1,2})\/(\d{1,2})(?:\/(\d{2,4}))?$/);let d=m?new Date(m[3]?(+m[3]<100?2000+ +m[3]:+m[3]):2026,m[1]-1,+m[2]):new Date(s);
   return isNaN(d)?DATA.fee:d>=FEE_START?DATA.fee:0};
 const total=o=>o.price===''?'':Math.round((Number(o.price)+Number(o.rush||0))*(1+feeOf(o))*100)/100;
+const smsNum=p=>{let d=String(p||'').replace(/\D/g,'');if(d.length===10)d='1'+d;return d.length===11&&d[0]==='1'?'+'+d:''};
+const TXT=[1,3,4]; // statuses that get a text: Quote sent, Ready for pickup, Complete
+const REVIEW='https://search.google.com/local/writereview?placeid=ChIJiWUjP6Z_fGURbJkmLfopUSk';
+const smsText=(o,k)=>{const f=String(o.customer||'').trim().split(/\s+/)[0]||'there',g='your glove',t=total(o),amt=t===''?'':money(t);
+  return [
+    '',
+    `Hey ${f}, I just emailed you a quote for ${g}. Check your email for the details and let me know when works to drop it off! - Atley, AT Glove Repair`,
+    '',
+    `Hey ${f}, ${g} is ready for pickup!${amt?' Your total is '+amt+'.':''} Check your email to pay. When works for you to grab it? - Atley, AT Glove Repair`,
+    `Thanks for trusting me with ${g}, ${f}! If you're happy with it, a quick Google review would mean a lot: ${REVIEW} - Atley, AT Glove Repair`
+  ][k]||''};
 const toast=(m,err)=>{const t=$('toast');t.textContent=m;t.className='toast on'+(err?' err':'');clearTimeout(t._h);t._h=setTimeout(()=>t.className='toast',4200)};
 const ADMIN_API='https://script.google.com/macros/s/AKfycbxWyI9LZrr1HsuH51pIZ_w52DC5x2XtDMPgoYNTnyD4CGEC85iUDrUlNjHZ5uAr04xy/exec';   // Apps Script web app URL for the admin (email automation project)
 const TK='atg-admin-token';
@@ -204,6 +215,11 @@ function openOrder(o){
   </div>
   <div class="tot" style="margin-top:12px" id="tot"></div>
   <div class="row"><button class="btn blue" id="save">Save changes</button></div></div>
+  <div class="sec"><h3>Text customer <span class="sub" style="font-weight:400">(from your Google Voice number)</span></h3>
+    ${smsNum(o.contact)?`<div class="f"><label class="full">Message<select id="t_pick">${TXT.map(k=>`<option value="${k}"${k===(i<=1?1:i===2?3:i)?' selected':''}>${esc(DATA.statuses[k])}</option>`).join('')}</select></label>
+    <label class="full"><textarea id="t_msg" rows="4"></textarea></label></div>
+    <div class="row"><button class="btn blue" id="t_go">Copy text &amp; open Google Voice</button></div>
+    <p class="sub" style="margin-top:8px">Copies the message and opens your chat with <span style="white-space:nowrap">${esc(o.contact)}</span>. Paste it in and hit send.</p>`:'<p class="sub">Add a phone number to this order to text the customer.</p>'}</div>
   <div class="sec"><h3>Email history</h3><div class="hist">
     <div>Last status email: <b>${esc(o.lastStatus||'none yet')}</b>${o.lastDate?' · '+esc(o.lastDate):''}</div>
     <div>90-day follow-up: ${o.fuSent?'<b>sent</b> '+esc(o.fuDate):'not sent yet'}</div></div>
@@ -219,6 +235,9 @@ function openOrder(o){
     $('tot').innerHTML=isNaN(p)?'<span>Total</span><span>Needs a price</span>':`<span>Service</span><span>${money(p)}</span>${r?`<span>Rush</span><span>${money(r)}</span>`:''}${feeOf(o)?`<span>3% fee</span><span>${money((p+r)*feeOf(o))}</span>`:''}<b>Total</b><b>${money((p+r)*(1+feeOf(o)))}</b>`};
   upd();$('e_price').addEventListener('input',upd);if(DATA.hasRush)$('e_rush').addEventListener('input',upd);
   $('close').onclick=closeDrawer;
+  if($('t_go')){const fill=()=>{$('t_msg').value=smsText(o,Number($('t_pick').value))};fill();$('t_pick').onchange=fill;
+    $('t_go').onclick=()=>{const msg=$('t_msg').value;window.open('https://voice.google.com/u/0/messages?itemId=t.'+encodeURIComponent(smsNum(o.contact)),'_blank');
+      (navigator.clipboard?navigator.clipboard.writeText(msg):Promise.reject()).then(()=>toast('Message copied. Paste it in Google Voice.')).catch(()=>{$('t_msg').select();toast('Copy the message, then paste it in Google Voice.')})}}
   $('save').onclick=async()=>{const b=$('save');b.disabled=true;
     const f={customer:$('e_customer').value.trim(),contact:$('e_contact').value.trim(),email:$('e_email').value.trim(),glove:$('e_glove').value.trim(),service:$('e_service').value.trim(),price:$('e_price').value.trim(),payment:$('e_payment').value,paid:$('e_paid').checked,notes:$('e_notes').value};
     if(DATA.hasRush)f.rush=$('e_rush').value.trim();
