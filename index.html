@@ -67,12 +67,26 @@ a{color:inherit}.btn{display:inline-flex;align-items:center;justify-content:cent
 .top nav a.mo{border:1.5px solid #000;font-weight:600}.top nav a.mo:hover{background:#000;color:#fff}
 .top nav a.cta{background:var(--seam);color:#fff;font-weight:600;border:1.5px solid var(--seam)}.top nav a.cta:hover{background:var(--navy);border-color:var(--navy)}
 @media(max-width:980px){.top nav a:not(.cta):not(.mo){display:none}}
+.mtog{display:none;flex:none;width:42px;height:42px;border-radius:50%;border:1.5px solid var(--ink);background:transparent;cursor:pointer;padding:0;flex-direction:column;align-items:center;justify-content:center;gap:4px;transition:background .15s}
+.mtog span{display:block;width:18px;height:2px;border-radius:1px;background:var(--ink);transition:transform .2s,opacity .2s}
+.mtog:hover{background:#e8e2d7}
+.mtog[aria-expanded="true"] span:nth-child(1){transform:translateY(6px) rotate(45deg)}
+.mtog[aria-expanded="true"] span:nth-child(2){opacity:0}
+.mtog[aria-expanded="true"] span:nth-child(3){transform:translateY(-6px) rotate(-45deg)}
+.mmenu{position:absolute;left:0;right:0;top:100%;background:var(--bg);border-bottom:1px solid var(--line);box-shadow:0 14px 28px rgba(23,25,28,.12);padding:8px max(5vw,16px) 16px;display:grid}
+.mmenu[hidden]{display:none}
+.mmenu a{display:flex;align-items:center;min-height:52px;padding:0 4px;border-bottom:1px solid var(--line);text-decoration:none;color:var(--ink);font-weight:600;font-size:17px}
+.mmenu a:last-child{border-bottom:0}.mmenu a:hover{color:var(--seam)}
+@media(max-width:980px){.mtog{display:flex}}
+@media(min-width:981px){.mmenu{display:none!important}}
 @media(max-width:600px){.top .brand span{display:none}.top .wrap{gap:10px;padding:8px 16px}.top .brand img{width:40px;height:40px}.top nav a{font-size:14px;padding:0 12px;min-height:38px}.top nav a.cta .lg{display:none}}
 @media(max-width:340px){.top nav a.mo{padding:0 10px}}
 </style>
 <header class="top"><div class="wrap">
   <a class="brand" href="#top"><img src="img/logo-black.png" alt="AT Glove Repair logo"><span>AT Glove Repair</span></a>
   <nav><a href="#work">Work Gallery</a><a href="#services">Services</a><a href="#about">About</a><a href="#reviews">Reviews</a><a href="#my-order" class="mo">My Order</a><a class="cta" href="#request">Request<span class="lg">&nbsp;service</span></a></nav>
+  <button class="mtog" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="mmenu"><span></span><span></span><span></span></button>
+  <div class="mmenu" id="mmenu" hidden><a href="#work">Work Gallery</a><a href="#services">Services</a><a href="#about">About</a><a href="#reviews">Reviews</a><a href="#request">Request service</a><a href="#partners">Partners</a></div>
 </div></header>
 
 <style>
@@ -261,6 +275,7 @@ select{appearance:none;-webkit-appearance:none;background:#fff url("data:image/s
 .opts{display:grid;grid-template-columns:1fr 1fr;gap:2px 16px}
 .turn{font-size:13px;color:var(--mute);line-height:1.5}.turn b{font-weight:500}.turn .chk{margin-top:2px;font-weight:400;font-size:13px;min-height:32px;gap:8px}.turn .chk input{width:16px;height:16px;min-height:16px;border-width:1px;border-color:#999;border-radius:4px}.turn .chk input::after{width:4px;height:8px;border-width:0 2px 2px 0}
 .hint{font-weight:400;font-size:13px;color:var(--mute)}
+.legal{margin:-4px 0 0;text-align:center;font-size:13px;color:var(--mute)}.legal a{color:var(--ink);text-underline-offset:2px}.legal a:hover{color:var(--seam)}
 input[type=file]{padding:10px;font-size:15px}
 .err{color:var(--seamInk);font-size:14px;min-height:1em;margin:0}
 .done{display:none;background:var(--bg);border:2px solid var(--seam);border-radius:20px;padding:clamp(18px,3vw,30px)}
@@ -311,6 +326,7 @@ input[type=file]{padding:10px;font-size:15px}
       <label class="chk"><input type="checkbox" id="ok" required>It's OK to contact me by text or email about this request. <em>*</em></label>
       <p class="err" id="err" role="alert"></p>
       <button class="btn red" type="submit">Send my request</button>
+      <p class="legal">By sending, you agree to my <a href="/terms.html" target="_blank" rel="noopener">Terms &amp; Conditions</a> and <a href="/privacy.html" target="_blank" rel="noopener">Privacy Policy</a>.</p>
     </form>
     <div class="done" id="sent" tabindex="-1">
       <h3 style="font-weight:800">Request sent!</h3>
@@ -665,5 +681,13 @@ footer{background:var(--card)}
 .feed h2::after{display:none!important}
 .pvbadge{position:fixed;left:12px;bottom:12px;z-index:99;background:var(--tan);color:var(--dark);font:700 13px Inter,sans-serif;padding:8px 14px;border-radius:999px;box-shadow:0 4px 14px #0003}
 </style>
+<script>
+{const b=document.querySelector('.mtog'),m=document.getElementById('mmenu');
+const set=o=>{b.setAttribute('aria-expanded',o);b.setAttribute('aria-label',o?'Close menu':'Open menu');m.hidden=!o};
+b.addEventListener('click',e=>{e.stopPropagation();set(m.hidden)});
+m.addEventListener('click',e=>{if(e.target.closest('a'))set(false)});
+document.addEventListener('click',e=>{if(!m.hidden&&!m.contains(e.target))set(false)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!m.hidden){set(false);b.focus()}});}
+</script>
 </body>
 </html>
