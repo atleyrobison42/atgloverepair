@@ -513,10 +513,14 @@ const draw=list=>{const ok=u=>/^(https:\/\/|vid\/)/.test(u)?u:'';
 const ago=d=>{const t=new Date(d);if(isNaN(t))return'';const days=Math.floor((Date.now()-t)/864e5);return days<1?'Posted today':days<2?'Posted yesterday':days<30?'Posted '+days+' days ago':'Posted '+t.toLocaleDateString('en-US',{month:'short',day:'numeric'})};
 const code=u=>((String(u||'').match(/\/(?:reel|p)\/([^/?#]+)/)||[])[1]||'');
 // Pinned reels first, then the newest of the rest. Saved copies (local videos) are used when we have them and fill in anything the live feed is missing.
-const arrange=list=>{const by=new Map();for(const r of [...list,...FALLBACK.reels]){const k=code(r.link);if(k)by.set(k,{...(by.get(k)||{}),...r})}
+// Live feed: only reels that are on the main feed, newest to hit the feed first (feedDate). Saved copies only fill in local video files.
+// Saved list alone (feed down): newest posted first.
+const saved=new Map(FALLBACK.reels.map(r=>[code(r.link),r]));
+const fd=r=>r.feedDate||r.posted;
+const arrange=(list,live)=>{const by=new Map();for(const r of list){const k=code(r.link);if(k&&!by.has(k))by.set(k,live&&saved.has(k)?{...r,video:saved.get(k).video,poster:saved.get(k).poster}:r)}
   const all=[...by.values()],pins=PINNED.map(k=>by.get(k)).filter(Boolean);
-  return [...pins,...all.filter(r=>!PINNED.includes(code(r.link))).sort((a,b)=>new Date(b.posted)-new Date(a.posted))].slice(0,6)};
-const show=data=>draw(arrange(data.reels||[]).map(r=>({...r,when:ago(r.posted)})));
+  return [...pins,...all.filter(r=>!PINNED.includes(code(r.link))).sort((a,b)=>new Date(fd(b))-new Date(fd(a)))].slice(0,6)};
+const show=(data,live)=>draw(arrange(data.reels||[],live).map(r=>({...r,when:ago(fd(r))})));
 show(FALLBACK);
 for(const c of document.querySelectorAll('.sctl'))slider(c);
 // Live Instagram feed (Behold JSON feed). Falls back to the saved videos if it's empty or down.
@@ -525,11 +529,16 @@ const fromBehold=d=>(d&&Array.isArray(d.posts)?d.posts:[]).filter(p=>p.mediaType
   title:String(p.prunedCaption||p.caption||'Watch on Instagram').split('\n')[0].replace(/#\S+/g,'').trim().slice(0,70)||'Watch on Instagram',
   posted:String(p.timestamp||'').replace(/([+-]\d\d)(\d\d)$/,'$1:$2'),link:p.permalink,video:p.mediaUrl,
   poster:(p.sizes&&(p.sizes.medium||p.sizes.large||{}).mediaUrl)||p.thumbnailUrl||''}));
-const IGK='atg-ig-feed2',IG_HOURS=6;   // each browser reuses the feed for 6 hours, so repeat visits don't use Behold views
-const igCached=()=>{try{const c=JSON.parse(localStorage.getItem(IGK)||'null');if(c&&c.src===BEHOLD_URL&&Date.now()-c.t<IG_HOURS*36e5&&c.reels&&c.reels.length>=3)return c.reels}catch(x){}return null};
-(BEHOLD_URL?(()=>{const c=igCached();if(c){show({reels:c});return Promise.resolve(true)}
-  return fetch(BEHOLD_URL).then(r=>r.ok?r.json():null).then(d=>{const l=fromBehold(d);if(l.length>=3){show({reels:l});try{localStorage.setItem(IGK,JSON.stringify({t:Date.now(),src:BEHOLD_URL,reels:l}))}catch(x){}return true}}).catch(()=>{})})():Promise.resolve())
-  .then(done=>{if(done)return;return fetch('latest.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(d=>{if(d&&d.reels&&d.reels.length&&d.updated!==FALLBACK.updated)show(d)})}).catch(()=>{});
+const IG_FEED_API='https://script.google.com/macros/s/AKfycbyW808MRcreSHtpgpy-N5J8_7_ilRoBUq-D68h5J0195q_z1hHlxXuSK2K3QKiIHUxr8A/exec';   // AT Glove Repair Instagram Feed web app URL (orders reels by when they hit the main feed). Empty = read Behold directly.
+const IGK='atg-ig-feed3',IG_HOURS=1;   // each browser reuses the Apps Script feed for 1 hour
+// Order of tries: 1) Instagram Feed Apps Script (ordered by feed date)  2) Behold directly (post date)  3) latest.json / saved videos.
+const igCached=()=>{try{const c=JSON.parse(localStorage.getItem(IGK)||'null');if(c&&c.src===IG_FEED_API&&Date.now()-c.t<IG_HOURS*36e5&&c.reels&&c.reels.length>=3)return c.reels}catch(x){}return null};
+const getJSON=(u,ms)=>{const ac=window.AbortController?new AbortController():null,t=ac&&setTimeout(()=>ac.abort(),ms);return fetch(u,ac?{signal:ac.signal}:{}).then(r=>r.ok?r.json():null).catch(()=>null).finally(()=>clearTimeout(t))};
+const fromScript=()=>{if(!IG_FEED_API)return Promise.resolve(false);const c=igCached();if(c){show({reels:c},true);return Promise.resolve(true)}
+  return getJSON(IG_FEED_API,8000).then(d=>{const l=(d&&d.ok&&d.reels)||[];if(l.length<3)return false;show({reels:l},true);try{localStorage.setItem(IGK,JSON.stringify({t:Date.now(),src:IG_FEED_API,reels:l}))}catch(x){}return true})};
+const fromBeholdDirect=()=>!BEHOLD_URL?Promise.resolve(false):getJSON(BEHOLD_URL,8000).then(d=>{const l=fromBehold(d);if(l.length<3)return false;show({reels:l},true);return true});
+fromScript().then(ok=>ok||fromBeholdDirect())
+  .then(ok=>{if(ok)return;return fetch('latest.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(d=>{if(d&&d.reels&&d.reels.length&&d.updated!==FALLBACK.updated)show(d)})}).catch(()=>{});
 const API='https://script.google.com/macros/s/AKfycbwoO1B4CSPDfZ9VzgbO0VInTeYzl2vkYlhkt-JJrrs3TKZLQDdchNhgIa7gI5VTTMEf/exec';   // Apps Script web app URL (handles requests + My Order)
 if(API)$('photoWrap').hidden=false;
 const readPhotos=async()=>{const fs=[...($('photos').files||[])].filter(f=>/^image\//.test(f.type)).slice(0,6),out=[];
