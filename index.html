@@ -534,11 +534,19 @@ const IGK='atg-ig-feed3',IG_HOURS=1;   // each browser reuses the Apps Script fe
 // Order of tries: 1) Instagram Feed Apps Script (ordered by feed date)  2) Behold directly (post date)  3) latest.json / saved videos.
 const igCached=()=>{try{const c=JSON.parse(localStorage.getItem(IGK)||'null');if(c&&c.src===IG_FEED_API&&Date.now()-c.t<IG_HOURS*36e5&&c.reels&&c.reels.length>=3)return c.reels}catch(x){}return null};
 const getJSON=(u,ms)=>{const ac=window.AbortController?new AbortController():null,t=ac&&setTimeout(()=>ac.abort(),ms);return fetch(u,ac?{signal:ac.signal}:{}).then(r=>r.ok?r.json():null).catch(()=>null).finally(()=>clearTimeout(t))};
-const fromScript=()=>{if(!IG_FEED_API)return Promise.resolve(false);const c=igCached();if(c){show({reels:c},true);return Promise.resolve(true)}
-  return getJSON(IG_FEED_API,8000).then(d=>{const l=(d&&d.ok&&d.reels)||[];if(l.length<3)return false;show({reels:l},true);try{localStorage.setItem(IGK,JSON.stringify({t:Date.now(),src:IG_FEED_API,reels:l}))}catch(x){}return true})};
-const fromBeholdDirect=()=>!BEHOLD_URL?Promise.resolve(false):getJSON(BEHOLD_URL,8000).then(d=>{const l=fromBehold(d);if(l.length<3)return false;show({reels:l},true);return true});
-fromScript().then(ok=>ok||fromBeholdDirect())
-  .then(ok=>{if(ok)return;return fetch('latest.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(d=>{if(d&&d.reels&&d.reels.length&&d.updated!==FALLBACK.updated)show(d)})}).catch(()=>{});
+// Shown so far: 0 = saved videos, 1 = Behold (post-date order), 2 = Apps Script (feed-date order).
+let igLevel=0;
+const showIf=(l,level)=>{if(level<=igLevel)return true;if(level>1&&document.querySelector('.vid.on')){igLevel=level;return true}   // don't interrupt a playing video
+  const was=[...document.querySelectorAll('#vids .ig')].map(a=>a.href).join();igLevel=level;
+  const next=arrange(l,true).map(r=>r.link).join();if(was!==next)show({reels:l},true);return true};
+const fromScript=()=>{if(!IG_FEED_API)return Promise.resolve(false);const c=igCached();if(c)return Promise.resolve(showIf(c,2));
+  return getJSON(IG_FEED_API,25000).then(d=>{const l=(d&&d.ok&&d.reels)||[];if(l.length<3)return false;try{localStorage.setItem(IGK,JSON.stringify({t:Date.now(),src:IG_FEED_API,reels:l}))}catch(x){}return showIf(l,2)})};
+const fromBeholdDirect=()=>!BEHOLD_URL?Promise.resolve(false):getJSON(BEHOLD_URL,8000).then(d=>{const l=fromBehold(d);return l.length>=3&&showIf(l,1)});
+const latestJSON=()=>fetch('latest.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(d=>{if(!igLevel&&d&&d.reels&&d.reels.length&&d.updated!==FALLBACK.updated)show(d)}).catch(()=>{});
+// The Apps Script can take several seconds to wake up. If it hasn't answered in 2.5s, show Behold meanwhile, then switch to the script's order when it arrives.
+{const sp=fromScript();let slow;const wait=new Promise(r=>{slow=setTimeout(()=>r('slow'),2500)});
+ Promise.race([sp,wait]).then(first=>{if(first===true){clearTimeout(slow);return}
+   const bp=fromBeholdDirect();return Promise.all([sp,bp]).then(([s,b])=>{if(!s&&!b)return latestJSON()})}).catch(()=>{})}
 const API='https://script.google.com/macros/s/AKfycbwoO1B4CSPDfZ9VzgbO0VInTeYzl2vkYlhkt-JJrrs3TKZLQDdchNhgIa7gI5VTTMEf/exec';   // Apps Script web app URL (handles requests + My Order)
 if(API)$('photoWrap').hidden=false;
 const readPhotos=async()=>{const fs=[...($('photos').files||[])].filter(f=>/^image\//.test(f.type)).slice(0,6),out=[];
