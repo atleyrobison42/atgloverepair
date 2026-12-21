@@ -161,6 +161,9 @@ const smsFor=(o,k)=>{if(!isMail(o))return smsText(o,k);const f=String(o.customer
 const toast=(m,err)=>{const t=$('toast');t.textContent=m;t.className='toast on'+(err?' err':'');clearTimeout(t._h);t._h=setTimeout(()=>t.className='toast',4200)};
 const ADMIN_API='https://script.google.com/macros/s/AKfycbxWyI9LZrr1HsuH51pIZ_w52DC5x2XtDMPgoYNTnyD4CGEC85iUDrUlNjHZ5uAr04xy/exec';   // Apps Script web app URL for the admin (email automation project)
 const TK='atg-admin-token';
+const DK='atg-device-key';
+try{const m=location.hash.match(/device=([A-Za-z0-9]+)/);if(m){localStorage.setItem(DK,m[1]);history.replaceState(null,'',location.pathname+location.search)}}catch(x){}
+const getDev=()=>{try{return localStorage.getItem(DK)||''}catch(x){return ''}};
 const getTok=()=>{try{const t=JSON.parse(localStorage.getItem(TK)||'null');return t&&Date.now()<t.exp?t.v:''}catch(x){return ''}};
 const setTok=v=>{try{v?localStorage.setItem(TK,JSON.stringify({v,exp:Date.now()+6*36e5})):localStorage.removeItem(TK)}catch(x){}};
 const post=body=>fetch(ADMIN_API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)}).then(r=>r.json());
@@ -325,7 +328,7 @@ $('refresh').onclick=()=>{toast('Refreshing…');load(true).then(()=>toast('Up t
 $('newBtn').onclick=newOrder;
 $('logout').onclick=()=>{post({action:'logout',token:getTok()}).catch(()=>{});lockUp('Locked.')};
 $('lockForm').addEventListener('submit',async e=>{e.preventDefault();const b=$('unlock');b.disabled=true;$('lockErr').textContent='';
-  try{const d=await post({action:'login',passcode:$('pass').value});
+  try{const d=await post({action:'login',passcode:$('pass').value,deviceKey:getDev()});
     if(d&&d.ok){setTok(d.token);$('pass').value='';document.body.classList.add('unlocked');load()}else $('lockErr').textContent=(d&&d.error)||'Wrong passcode.'}
   catch(x){$('lockErr').textContent='Could not reach the server. Try again.'}b.disabled=false});
 if(getTok()){document.body.classList.add('unlocked');load()}else setTimeout(()=>$('pass').focus(),50);
