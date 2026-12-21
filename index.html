@@ -146,7 +146,7 @@ a{color:inherit}.btn{display:inline-flex;align-items:center;justify-content:cent
     <div class="vids swipe" id="vids" aria-label="Latest Instagram videos, swipe for more"></div>
     <div class="sctl" data-for="vids"><button type="button" class="pv" aria-label="Previous">‹</button><button type="button" class="nx" aria-label="Next">›</button><span class="dots"></span></div>
     <a class="more" href="https://www.instagram.com/atgloverepair/">See everything on @atgloverepair →</a>
-    <div><a class="live" href="https://www.youtube.com/channel/UCP6C_dbRUfTxAzWgxRtKJUw/streams" target="_blank" rel="noopener"><span class="dot" aria-hidden="true"></span>I stream my repairs live on YouTube<span class="arr" aria-hidden="true">→</span></a></div>
+    <div><a class="live" id="liveBtn" href="https://www.youtube.com/channel/UCP6C_dbRUfTxAzWgxRtKJUw/streams" target="_blank" rel="noopener"><span class="dot" aria-hidden="true"></span><span class="lt">I stream my repairs live on YouTube</span><span class="arr" aria-hidden="true">→</span></a></div>
   </div>
 </div></section>
 
@@ -564,6 +564,15 @@ const drawGallery=d=>{
   if(!GALLERY_API)return;
   fetch(GALLERY_API).then(r=>r.ok?r.json():null).then(d=>{if(d&&d.ok){drawGallery(d);try{localStorage.setItem(GLK,JSON.stringify({t:Date.now(),d}))}catch(x){}}}).catch(()=>{});
 })();
+// YouTube live badge: the red dot only pulses while I'm actually live (checked by the "AT Glove Repair Live Check" Apps Script).
+// Solid dot when not live. Re-checks every 2 minutes while the page is open.
+const LIVE_API='https://script.google.com/macros/s/AKfycbzElAgSaaNmXU8A7Z_Ue6cnVEKy7GMfRlpZw0y55rS0YDehqzTmppQd8rWeoIjdNEJYSQ/exec';   // paste the Live Check web app URL here
+(()=>{const b=$('liveBtn');if(!b||!LIVE_API)return;
+  const base=b.href,txt=b.querySelector('.lt').textContent;
+  const set=on=>{b.classList.toggle('on',on);b.querySelector('.lt').textContent=on?"I'm live on YouTube right now":txt;b.href=on?'https://www.youtube.com/channel/UCP6C_dbRUfTxAzWgxRtKJUw/live':base};
+  const chk=()=>fetch(LIVE_API).then(r=>r.ok?r.json():null).then(d=>set(!!(d&&d.ok&&d.live))).catch(()=>{});
+  chk();setInterval(chk,12e4);
+})();
 const K='atg-request-draft',ids=['name','phone','email','glove','lace','heard','notes','s_addr'];
 const dlvVal=()=>document.querySelector('input[name=dlv]:checked')?.value||'';
 const isMail=()=>dlvVal()==='mail';
@@ -724,7 +733,8 @@ footer{background:var(--card)}
 #gHead::after{display:block}
 .feed h2::after{display:none!important}
 .live{display:inline-flex;align-items:center;gap:10px;text-decoration:none;font-weight:600;font-size:15px;border-radius:999px;padding:10px 18px;transition:background .15s,border-color .15s,color .15s}
-.live .dot{width:10px;height:10px;border-radius:50%;background:#ff3b30;box-shadow:0 0 0 0 #ff3b3088;animation:livepulse 1.8s infinite;flex:none}
+.live .dot{width:10px;height:10px;border-radius:50%;background:#ff3b30;box-shadow:0 0 0 0 #ff3b3088;flex:none}
+.live.on .dot{animation:livepulse 1.8s infinite}
 .live .arr{transition:transform .15s}.live:hover .arr{transform:translateX(3px)}
 @keyframes livepulse{0%{box-shadow:0 0 0 0 #ff3b3088}70%{box-shadow:0 0 0 8px #ff3b3000}100%{box-shadow:0 0 0 0 #ff3b3000}}
 .hero .live{margin-top:14px;color:var(--bg);border:1.5px solid #f5f3ef55}.hero .live:hover{border-color:#ff3b30;background:#ff3b3018}
