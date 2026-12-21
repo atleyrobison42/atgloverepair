@@ -205,7 +205,7 @@ a{color:inherit}.btn{display:inline-flex;align-items:center;justify-content:cent
   <ol class="steps">
     <li><b>Send a request</b>Fill out the form below and attach a few photos.</li>
     <li><b>Get a quote</b>I'll send you a price before I start working on your glove. Local gloves take about a week, or 24–48 hours with a $20 rush fee.</li>
-    <li><b>Drop it off / Ship it to me</b>Local? Drop it off in South Provo. Not local? Ship it to me from anywhere in the lower 48, and I'll ship it back when it's done.</li>
+    <li><b>Drop it off / Ship it to me</b>Local? Drop it off in South Provo. Not local? Ship it to me from anywhere in the states, and I'll ship it back when it's done.</li>
     <li><b>Pick it up</b>Pay with cash, Venmo or card (3% processing fee on all orders). If you're up for it, your glove gets its own video.</li>
   </ol>
 </div></section>
@@ -328,7 +328,7 @@ input[type=file]{padding:10px;font-size:15px}
       <fieldset><legend>How will you get your glove to me? <em style="font-style:normal;color:var(--seamInk)">*</em></legend>
         <div class="opts" id="dlv">
           <label class="chk rad"><input type="radio" name="dlv" value="drop">Local drop-off &amp; pickup in South Provo</label>
-          <label class="chk rad"><input type="radio" name="dlv" value="mail">Ship it to me (lower 48 states)</label>
+          <label class="chk rad"><input type="radio" name="dlv" value="mail">Ship it to me (anywhere in the U.S.)</label>
         </div>
       </fieldset>
       <div id="shipWrap" class="ship" hidden>
@@ -337,7 +337,7 @@ input[type=file]{padding:10px;font-size:15px}
           <li>Once you OK the quote, ship your glove to the address in that email. USPS Ground Advantage is usually cheapest.</li>
           <li>When it's done, pay by Venmo and I'll ship it back to you with tracking.</li>
         </ol>
-        <label>Your shipping address <em>*</em><textarea id="s_addr" rows="3" autocomplete="shipping street-address" placeholder="Street, apt, city, state, ZIP"></textarea><span class="hint">Where I'll ship your glove back. Lower 48 states only. Rush isn't available for shipped gloves.</span></label>
+        <label>Your shipping address <em>*</em><textarea id="s_addr" rows="3" autocomplete="shipping street-address" placeholder="Street, apt, city, state, ZIP"></textarea><span class="hint">Where I'll ship your glove back. U.S. addresses only. Rush isn't available for shipped gloves.</span></label>
       </div>
       <div class="turn" id="turnWrap" hidden><b>Turnaround:</b> expect about one week from drop-off. Need it sooner? I can rush it in 24–48 hours for a $20 rush fee.
         <label class="chk"><input type="checkbox" id="rush">Yes, I need a 24–48 hour rush (+$20 fee)</label></div>
@@ -576,7 +576,7 @@ let text='';
 $('f').addEventListener('submit',async e=>{
   e.preventDefault();
   const v=i=>$(i).value.trim(),svcs=boxes.filter(b=>b.checked).map(b=>b.value),miss=[];
-  if(!v('name'))miss.push('your name');if(!v('phone'))miss.push('a phone number');if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v('email')))miss.push('a valid email');if(!v('glove'))miss.push('your glove and web');if(!svcs.length)miss.push('at least one service');if(API&&!($('photos').files||[]).length)miss.push('at least one photo of your glove');const mail=isMail();if(!dlvVal())miss.push('whether you\'ll drop off or ship your glove');if(mail&&!/\b\d{5}(-\d{4})?\b/.test(v('s_addr')))miss.push('your shipping address with ZIP code');else if(mail&&/\b(AK|HI|Alaska|Hawaii)\b/i.test(v('s_addr'))){$('err').textContent='Sorry, I can only ship within the lower 48 states.';return}if(!$('ok').checked)miss.push('the OK to contact you');
+  if(!v('name'))miss.push('your name');if(!v('phone'))miss.push('a phone number');if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v('email')))miss.push('a valid email');if(!v('glove'))miss.push('your glove and web');if(!svcs.length)miss.push('at least one service');if(API&&!($('photos').files||[]).length)miss.push('at least one photo of your glove');const mail=isMail();if(!dlvVal())miss.push('whether you\'ll drop off or ship your glove');if(mail&&!/\b\d{5}(-\d{4})?\b/.test(v('s_addr')))miss.push('your shipping address with ZIP code');if(!$('ok').checked)miss.push('the OK to contact you');
   if(miss.length){$('err').textContent='Please add '+miss.join(', ')+'.';return}
   $('err').textContent='';
   const lines=['AT Glove Repair service request','Name: '+v('name'),'Phone: '+v('phone')];
