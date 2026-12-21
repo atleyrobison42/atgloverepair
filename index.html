@@ -288,7 +288,7 @@ textarea{min-height:96px;resize:vertical}
 input:focus,select:focus,textarea:focus{border-color:var(--seam);outline:none;box-shadow:0 0 0 3px #6495ed55}
 fieldset{border:0;padding:0;margin:0;display:grid;gap:8px}
 .chk.rad input{border-radius:50%}.chk.rad input::after{width:10px;height:10px;border:0;border-radius:50%;background:#000;transform:none}
-.turn[hidden]{display:none}.ship{display:grid;gap:14px;padding:16px;border:1px solid var(--line);border-radius:12px;background:#faf8f4}.ship[hidden]{display:none}
+.turn[hidden]{display:none}.team{margin:18px 0 0;padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:#fff;font-size:15px}.team a{color:var(--seamInk);font-weight:600}.ship{display:grid;gap:14px;padding:16px;border:1px solid var(--line);border-radius:12px;background:#faf8f4}.ship[hidden]{display:none}
 .row3{display:grid;grid-template-columns:1.4fr .8fr .8fr;gap:12px}
 @media(max-width:520px){.row3{grid-template-columns:1fr 1fr}.row3 label:first-child{grid-column:1/-1}}
 legend{font-weight:600;font-size:15px;margin-bottom:6px}
@@ -369,6 +369,7 @@ input[type=file]{padding:10px;font-size:15px}
       <button class="btn red" type="submit">Send my request</button>
       <p class="legal">By sending, you agree to my <a href="/terms.html" target="_blank" rel="noopener">Terms &amp; Conditions</a> and <a href="/privacy.html" target="_blank" rel="noopener">Privacy Policy</a>.</p>
     </form>
+    <p class="team">I offer team and coach discounts for multiple gloves. <a href="mailto:atgloverepair@gmail.com?subject=Team%20%2F%20coach%20glove%20repair%20discount">Email me</a> to set one up.</p>
     <div class="done" id="sent" tabindex="-1">
       <h3 style="font-weight:800">Request sent!</h3>
       <p style="margin:8px 0 0">Your order number is <b id="sentNum" style="font-size:20px"></b></p>
