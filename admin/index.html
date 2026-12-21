@@ -63,7 +63,7 @@ td.r,th.r{text-align:right;white-space:nowrap}
 .f .full{grid-column:1/-1}
 .f input,.f select,.f textarea{min-height:42px;border:1.5px solid var(--line);border-radius:10px;padding:8px 10px;font-size:16px;font-weight:400;background:#fff}
 .f textarea{min-height:90px;resize:vertical}
-.ck[hidden]{display:none!important}.ck{display:flex!important;align-items:center;gap:8px;font-weight:500!important}
+.ck[hidden]{display:none!important}.mi,.lo{display:grid}.mi[hidden],.lo[hidden]{display:none!important}.ck{display:flex!important;align-items:center;gap:8px;font-weight:500!important}
 .ck input{width:20px;min-height:20px;height:20px;accent-color:#000}
 .tot{background:var(--card);border-radius:12px;padding:12px 14px;display:grid;grid-template-columns:1fr auto;gap:4px 12px;font-size:14px}
 .tot b{font-size:18px}
@@ -140,7 +140,9 @@ const FEE_START=new Date(2026,11,12);
 const feeOf=o=>{if(typeof o.fee==='number')return o.fee;const s=String(o.date||'').trim();if(!s)return DATA.fee;
   const m=s.match(/^(\d{1,2})\/(\d{1,2})(?:\/(\d{2,4}))?$/);let d=m?new Date(m[3]?(+m[3]<100?2000+ +m[3]:+m[3]):2026,m[1]-1,+m[2]):new Date(s);
   return isNaN(d)?DATA.fee:d>=FEE_START?DATA.fee:0};
-const total=o=>o.price===''?'':Math.round((Number(o.price)+Number(o.rush||0))*(1+feeOf(o))*100)/100;
+const isMail=o=>/mail/i.test(o.delivery||'');
+const shipOf=o=>isMail(o)?Number(o.shipping||0):0;
+const total=o=>o.price===''?'':Math.round((Number(o.price)+(isMail(o)?0:Number(o.rush||0))+shipOf(o))*(1+feeOf(o))*100)/100;
 const smsNum=p=>{let d=String(p||'').replace(/\D/g,'');if(d.length===10)d='1'+d;return d.length===11&&d[0]==='1'?'+'+d:''};
 const TXT=[1,3,4]; // statuses that get a text: Quote sent, Ready for pickup, Complete
 const REVIEW='https://search.google.com/local/writereview?placeid=ChIJiWUjP6Z_fGURbJkmLfopUSk';
@@ -152,6 +154,10 @@ const smsText=(o,k)=>{const f=String(o.customer||'').trim().split(/\s+/)[0]||'th
     `Hey ${f}, ${g} is ready for pickup!${amt?' Your total is '+amt+'.':''} Check your email to pay. When works for you to grab it? - Atley, AT Glove Repair`,
     `Thanks for trusting me with ${g}, ${f}! If you're happy with it, a quick Google review would mean a lot: ${REVIEW} - Atley, AT Glove Repair`
   ][k]||''};
+const smsFor=(o,k)=>{if(!isMail(o))return smsText(o,k);const f=String(o.customer||'').trim().split(/\s+/)[0]||'there',t=total(o),amt=t===''?'':money(t);
+  if(k===3)return `Hey ${f}, your glove is ready to ship!${amt?' Your total is '+amt+'.':''} Check your email to pay, and I'll ship it out as soon as your payment comes in. - Atley, AT Glove Repair`;
+  if(k===4)return `Hey ${f}, your glove is on its way back to you!${o.tracking?' USPS tracking: '+o.tracking+'.':''} Thanks for trusting me with it! If you're happy with it, a quick Google review would mean a lot: ${REVIEW} - Atley, AT Glove Repair`;
+  return smsText(o,k)};
 const toast=(m,err)=>{const t=$('toast');t.textContent=m;t.className='toast on'+(err?' err':'');clearTimeout(t._h);t._h=setTimeout(()=>t.className='toast',4200)};
 const ADMIN_API='https://script.google.com/macros/s/AKfycbxWyI9LZrr1HsuH51pIZ_w52DC5x2XtDMPgoYNTnyD4CGEC85iUDrUlNjHZ5uAr04xy/exec';   // Apps Script web app URL for the admin (email automation project)
 const TK='atg-admin-token';
@@ -191,7 +197,7 @@ function render(){
     <td><b>#${esc(o.order)}</b><div class="sub">${esc(o.date)}</div></td>
     <td>${esc(o.customer)}<div class="sub">${esc(o.glove)}</div></td>
     <td class="hide-m">${esc(o.glove)}<div class="sub">${esc(o.service)}${o.rush?' · RUSH':''}</div></td>
-    <td><span class="pill s${i}">${esc(i>-1?STATUSES[i]:(o.status||'No status'))}</span></td>
+    <td><span class="pill s${i}">${esc(i>-1?(isMail(o)&&i===3?'Ready to ship':STATUSES[i]):(o.status||'No status'))}</span>${isMail(o)?' <span class="sub">📦 Mail-in</span>':''}</td>
     <td class="r">${esc(money(total(o)))}<div class="sub ${o.paid?'paid':o.price!==''?'unpaid':''}">${o.paid?'Paid':o.price!==''?'Unpaid':'Needs quote'}</div></td></tr>`}).join('')}</tbody></table>`:'<div class="empty">No orders here.</div>';
 }
 
@@ -208,15 +214,20 @@ function openOrder(o){
     ${field('email','Email',o.email,'email','full')}
     ${field('glove','Glove',o.glove)}${field('service','Service',o.service)}
     ${field('price','Price ($)',o.price,'number')}
-    ${DATA.hasRush?field('rush','Rush fee ($)',o.rush||'','number'):'<span></span>'}
+    ${DATA.hasRush?`<span class="lo">${field('rush','Rush fee ($)',o.rush||'','number')}</span>`:'<span></span>'}
     <label>Payment method<select id="e_payment">${PAY.map(p=>`<option value="${p}"${p===String(o.payment||'').toLowerCase()?' selected':''}>${p?p[0].toUpperCase()+p.slice(1):''}</option>`).join('')}${o.payment&&!PAY.includes(String(o.payment).toLowerCase())?`<option selected>${esc(o.payment)}</option>`:''}</select></label>
     <label class="ck" style="align-self:end;min-height:42px"><input type="checkbox" id="e_paid"${o.paid?' checked':''}>Paid</label>
+    <label>Delivery<select id="e_delivery"><option${isMail(o)?'':' selected'}>Drop-off</option><option${isMail(o)?' selected':''}>Mail-in</option></select></label>
+    <span class="mi">${field('shipping','Return shipping ($)',isMail(o)?(o.shipping===''||o.shipping==null?15:o.shipping):'','number')}</span>
+    <span class="full mi">${field('turnaround','Turnaround estimate (goes in the quote email)',o.turnaround||'')}</span>
+    <label class="full mi">Ship back to<textarea id="e_shipTo" rows="2">${esc(o.shipTo||'')}</textarea></label>
+    <span class="full mi">${field('tracking','Return tracking #',o.tracking||'')}</span>
     <label class="full">Notes<textarea id="e_notes">${esc(o.notes)}</textarea></label>
   </div>
   <div class="tot" style="margin-top:12px" id="tot"></div>
   <div class="row"><button class="btn blue" id="save">Save changes</button></div></div>
   <div class="sec"><h3>Text customer <span class="sub" style="font-weight:400">(from your Google Voice number)</span></h3>
-    ${smsNum(o.contact)?`<div class="f"><label class="full">Message<select id="t_pick">${TXT.map(k=>`<option value="${k}"${k===(i<=1?1:i===2?3:i)?' selected':''}>${esc(DATA.statuses[k])}</option>`).join('')}</select></label>
+    ${smsNum(o.contact)?`<div class="f"><label class="full">Message<select id="t_pick">${TXT.map(k=>`<option value="${k}"${k===(i<=1?1:i===2?3:i)?' selected':''}>${esc(isMail(o)&&k===3?'Ready to ship':DATA.statuses[k])}</option>`).join('')}</select></label>
     <label class="full"><textarea id="t_msg" rows="4"></textarea></label></div>
     <div class="row"><button class="btn blue" id="t_go">Copy text &amp; open Google Voice</button></div>
     <p class="sub" style="margin-top:8px">Copies the message and opens your chat with <span style="white-space:nowrap">${esc(o.contact)}</span>. Paste it in and hit send.</p>`:'<p class="sub">Add a phone number to this order to text the customer.</p>'}</div>
@@ -231,16 +242,19 @@ function openOrder(o){
   <div class="sec"><h3>Delete order</h3><p class="sub">Removes this order from your Google Sheet for good. No email goes to the customer.</p>
     <div class="row"><button class="btn red" id="delOrder">Delete order #${esc(o.order)}</button></div></div>`;
   $('delOrder').onclick=()=>askDelete(o);
-  const upd=()=>{const p=parseFloat($('e_price').value),r=DATA.hasRush?parseFloat($('e_rush').value)||0:Number(o.rush||0);
-    $('tot').innerHTML=isNaN(p)?'<span>Total</span><span>Needs a price</span>':`<span>Service</span><span>${money(p)}</span>${r?`<span>Rush</span><span>${money(r)}</span>`:''}${feeOf(o)?`<span>3% fee</span><span>${money((p+r)*feeOf(o))}</span>`:''}<b>Total</b><b>${money((p+r)*(1+feeOf(o)))}</b>`};
+  const upd=()=>{const m=$('e_delivery').value==='Mail-in',p=parseFloat($('e_price').value),r=m?0:DATA.hasRush?parseFloat($('e_rush').value)||0:Number(o.rush||0),sh=m?parseFloat($('e_shipping').value)||0:0;
+    document.querySelectorAll('#drawer .mi').forEach(x=>x.hidden=!m);document.querySelectorAll('#drawer .lo').forEach(x=>x.hidden=m);
+    $('tot').innerHTML=isNaN(p)?'<span>Total</span><span>Needs a price</span>':`<span>Service</span><span>${money(p)}</span>${r?`<span>Rush</span><span>${money(r)}</span>`:''}${sh?`<span>Return shipping</span><span>${money(sh)}</span>`:''}${feeOf(o)?`<span>3% fee</span><span>${money((p+r+sh)*feeOf(o))}</span>`:''}<b>Total</b><b>${money((p+r+sh)*(1+feeOf(o)))}</b>`};
   upd();$('e_price').addEventListener('input',upd);if(DATA.hasRush)$('e_rush').addEventListener('input',upd);
+  $('e_delivery').addEventListener('change',()=>{if($('e_delivery').value==='Mail-in'&&$('e_shipping').value==='')$('e_shipping').value=15;upd()});$('e_shipping').addEventListener('input',upd);
   $('close').onclick=closeDrawer;
-  if($('t_go')){const fill=()=>{$('t_msg').value=smsText(o,Number($('t_pick').value))};fill();$('t_pick').onchange=fill;
+  if($('t_go')){const fill=()=>{$('t_msg').value=smsFor(o,Number($('t_pick').value))};fill();$('t_pick').onchange=fill;
     $('t_go').onclick=()=>{const msg=$('t_msg').value;window.open('https://voice.google.com/u/0/messages?itemId=t.'+encodeURIComponent(smsNum(o.contact)),'_blank');
       (navigator.clipboard?navigator.clipboard.writeText(msg):Promise.reject()).then(()=>toast('Message copied. Paste it in Google Voice.')).catch(()=>{$('t_msg').select();toast('Copy the message, then paste it in Google Voice.')})}}
   $('save').onclick=async()=>{const b=$('save');b.disabled=true;
-    const f={customer:$('e_customer').value.trim(),contact:$('e_contact').value.trim(),email:$('e_email').value.trim(),glove:$('e_glove').value.trim(),service:$('e_service').value.trim(),price:$('e_price').value.trim(),payment:$('e_payment').value,paid:$('e_paid').checked,notes:$('e_notes').value};
-    if(DATA.hasRush)f.rush=$('e_rush').value.trim();
+    const f={customer:$('e_customer').value.trim(),contact:$('e_contact').value.trim(),email:$('e_email').value.trim(),glove:$('e_glove').value.trim(),service:$('e_service').value.trim(),price:$('e_price').value.trim(),payment:$('e_payment').value,paid:$('e_paid').checked,notes:$('e_notes').value,delivery:$('e_delivery').value,shipTo:$('e_shipTo').value.trim(),tracking:$('e_tracking').value.trim(),turnaround:$('e_turnaround').value.trim()};
+    f.shipping=f.delivery==='Mail-in'?$('e_shipping').value.trim():'';
+    if(DATA.hasRush)f.rush=f.delivery==='Mail-in'?'':$('e_rush').value.trim();
     try{toast(await call('adminSaveOrder',o.row,o.order,f));await load(true)}catch(e){toast(e.message,true)}b.disabled=false};
   $('sendMail').onclick=async()=>{const b=$('sendMail');b.disabled=true;
     try{toast(await call('adminSendCustomEmail',o.row,o.order,$('c_subj').value,$('c_msg').value));$('c_subj').value='';$('c_msg').value='';await load(true)}catch(e){toast(e.message,true)}b.disabled=false};

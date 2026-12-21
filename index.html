@@ -187,6 +187,12 @@ a{color:inherit}.btn{display:inline-flex;align-items:center;justify-content:cent
 .steps li{counter-increment:s;padding-top:14px;border-top:3px solid var(--corn);font-size:15px;color:var(--mute)}
 .steps li b{display:block;color:var(--ink);font-size:17px;margin-bottom:4px}
 .steps li b::before{content:counter(s) ". ";color:var(--seamInk)}
+.mailin{margin-top:44px;padding:clamp(20px,3vw,32px);border:1.5px solid var(--line);border-radius:14px;background:#fff}
+.mailin h3{font-size:clamp(22px,3vw,28px);margin:0 0 6px}.mailin>p{margin:0 0 18px;color:var(--mute)}
+.mailin ol{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin:0 0 22px;padding:0;list-style:none;counter-reset:m}
+.mailin li{counter-increment:m;font-size:15px;color:var(--mute)}.mailin li b{display:block;color:var(--ink);margin-bottom:4px}
+.mailin li b::before{content:counter(m) ". ";color:var(--seamInk)}
+@media(max-width:860px){.mailin ol{grid-template-columns:1fr 1fr}}@media(max-width:560px){.mailin ol{grid-template-columns:1fr}}
 @media(max-width:860px){.svc{grid-template-columns:1fr 1fr}.steps{grid-template-columns:1fr 1fr}}
 @media(max-width:560px){.svc,.steps{grid-template-columns:1fr}}
 </style>
@@ -204,10 +210,21 @@ a{color:inherit}.btn{display:inline-flex;align-items:center;justify-content:cent
   <div class="price"><b>Pricing:</b> My standard prices are listed above, but every glove is different, so I give you a free quote before I start any work. Send me your request with a couple of photos and I'll get back to you with a price.</div>
   <ol class="steps">
     <li><b>Send a request</b>Fill out the form below and attach a few photos.</li>
-    <li><b>Get a quote</b>I'll send you a price before I start working on your glove. Most gloves take about a week, or 24–48 hours with a $20 rush fee.</li>
-    <li><b>Drop it off</b>I do local drop-off and pickup in South Provo.</li>
+    <li><b>Get a quote</b>I'll send you a price before I start working on your glove. Local gloves take about a week, or 24–48 hours with a $20 rush fee.</li>
+    <li><b>Drop it off</b>I do local drop-off and pickup in South Provo. Not local? Mail it in.</li>
     <li><b>Pick it up</b>Pay with cash, Venmo or card (3% processing fee on all orders). If you're up for it, your glove gets its own video.</li>
   </ol>
+  <div class="mailin" id="mail-in">
+    <h3>Not in Utah? Mail your glove in.</h3>
+    <p>I repair gloves from anywhere in the lower 48 states.</p>
+    <ol>
+      <li><b>Request a quote</b>Fill out the form and choose "Ship it to me."</li>
+      <li><b>Ship it to me</b>Once you OK the quote, I'll email you where to send it. You cover shipping to me.</li>
+      <li><b>I fix it up</b>Same work as local gloves. Your quote includes a turnaround and shipping time for where you live.</li>
+      <li><b>Pay and I ship it back</b>Pay your total by Venmo, and I'll ship it back USPS Priority with tracking for a flat $15.</li>
+    </ol>
+    <a class="btn red" href="#request" data-mail="1">Start a mail-in request</a>
+  </div>
 </div></section>
 
 <style>
@@ -270,6 +287,10 @@ input,select,textarea{font:16px Inter,sans-serif;color:var(--ink);background:var
 textarea{min-height:96px;resize:vertical}
 input:focus,select:focus,textarea:focus{border-color:var(--seam);outline:none;box-shadow:0 0 0 3px #6495ed55}
 fieldset{border:0;padding:0;margin:0;display:grid;gap:8px}
+.chk.rad input{border-radius:50%}.chk.rad input::after{width:10px;height:10px;border:0;border-radius:50%;background:#000;transform:none}
+.turn[hidden]{display:none}.ship{display:grid;gap:14px;padding:16px;border:1px solid var(--line);border-radius:12px;background:#faf8f4}.ship[hidden]{display:none}
+.row3{display:grid;grid-template-columns:1.4fr .8fr .8fr;gap:12px}
+@media(max-width:520px){.row3{grid-template-columns:1fr 1fr}.row3 label:first-child{grid-column:1/-1}}
 legend{font-weight:600;font-size:15px;margin-bottom:6px}
 .chk{display:flex;gap:10px;align-items:center;font-weight:400;min-height:40px}
 .chk input{appearance:none;-webkit-appearance:none;width:22px;min-height:22px;height:22px;padding:0;margin:0;flex:none;background:#fff;border:1.5px solid #000;border-radius:5px;display:grid;place-items:center;cursor:pointer}
@@ -320,7 +341,23 @@ input[type=file]{padding:10px;font-size:15px}
         </div>
       </fieldset>
       <label id="laceWrap" hidden>Lace color<input id="lace" name="lace" placeholder="Match original, black, grey…"></label>
-      <div class="turn"><b>Turnaround:</b> expect about one week. Need it sooner? I can rush it in 24–48 hours for a $20 rush fee.
+      <fieldset><legend>How will you get your glove to me? <em style="font-style:normal;color:var(--seamInk)">*</em></legend>
+        <div class="opts" id="dlv">
+          <label class="chk rad"><input type="radio" name="dlv" value="drop">Local drop-off &amp; pickup in South Provo</label>
+          <label class="chk rad"><input type="radio" name="dlv" value="mail">Ship it to me (lower 48 states)</label>
+        </div>
+      </fieldset>
+      <div id="shipWrap" class="ship" hidden>
+        <p class="hint" style="margin:0"><b style="color:var(--ink);font-weight:600">Where are you shipping from?</b> I'll use your address to give you an accurate turnaround and shipping time with your quote, and to ship your glove back (flat $15, USPS Priority with tracking). Rush isn't available for shipped gloves.</p>
+        <label>Street address <em>*</em><input id="s_street" autocomplete="shipping address-line1"></label>
+        <label>Apt / unit<input id="s_apt" autocomplete="shipping address-line2"></label>
+        <div class="row3">
+          <label>City <em>*</em><input id="s_city" autocomplete="shipping address-level2"></label>
+          <label>State <em>*</em><select id="s_state" autocomplete="shipping address-level1"><option value="">--</option></select></label>
+          <label>ZIP <em>*</em><input id="s_zip" inputmode="numeric" maxlength="10" autocomplete="shipping postal-code"></label>
+        </div>
+      </div>
+      <div class="turn" id="turnWrap" hidden><b>Turnaround:</b> expect about one week from drop-off. Need it sooner? I can rush it in 24–48 hours for a $20 rush fee.
         <label class="chk"><input type="checkbox" id="rush">Yes, I need a 24–48 hour rush (+$20 fee)</label></div>
       <label>How did you hear about AT Glove Repair?
         <select id="heard" name="heard"><option value="">Choose one</option><option>Instagram</option><option>TikTok</option><option>Facebook</option><option>YouTube</option><option>Google</option><option>Friend / Family</option><option>Baseball team / Coach</option><option>Other</option></select>
@@ -535,36 +572,46 @@ const drawGallery=d=>{
   if(!GALLERY_API)return;
   fetch(GALLERY_API).then(r=>r.ok?r.json():null).then(d=>{if(d&&d.ok){drawGallery(d);try{localStorage.setItem(GLK,JSON.stringify({t:Date.now(),d}))}catch(x){}}}).catch(()=>{});
 })();
-const K='atg-request-draft',ids=['name','phone','email','glove','lace','heard','notes'];
+const K='atg-request-draft',ids=['name','phone','email','glove','lace','heard','notes','s_street','s_apt','s_city','s_state','s_zip'];
+// Mail-in: lower 48 states + DC only
+const STATES='AL AZ AR CA CO CT DE DC FL GA ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT NE NV NH NJ NM NY NC ND OH OK OR PA RI SC SD TN TX UT VT VA WA WV WI WY'.split(' ');
+$('s_state').insertAdjacentHTML('beforeend',STATES.map(x=>`<option>${x}</option>`).join(''));
+const SHIP_FEE=15;
+const dlvVal=()=>document.querySelector('input[name=dlv]:checked')?.value||'';
+const isMail=()=>dlvVal()==='mail';
+const shipShow=()=>{const m=isMail();$('shipWrap').hidden=!m;$('turnWrap').hidden=dlvVal()!=='drop';if(m)$('rush').checked=false};
 const boxes=[...document.querySelectorAll('#svcs input')];
 // Remembers what someone typed for a few minutes (in case they refresh by accident), then the form starts blank again.
 const DRAFT_MIN=5;
-const restore=()=>{$('f').reset();try{const d=JSON.parse(localStorage.getItem(K)||'null');if(d&&Date.now()-(d.t||0)<DRAFT_MIN*6e4){ids.forEach(i=>{if(d[i])$(i).value=d[i]});boxes.forEach(b=>b.checked=(d.svcs||[]).includes(b.value));$('rush').checked=!!d.rush}else localStorage.removeItem(K)}catch(e){}};
+const restore=()=>{$('f').reset();try{const d=JSON.parse(localStorage.getItem(K)||'null');if(d&&Date.now()-(d.t||0)<DRAFT_MIN*6e4){ids.forEach(i=>{if(d[i])$(i).value=d[i]});boxes.forEach(b=>b.checked=(d.svcs||[]).includes(b.value));$('rush').checked=!!d.rush;if(d.dlv&&/^(drop|mail)$/.test(d.dlv)){const r=document.querySelector(`input[name=dlv][value=${d.dlv}]`);if(r)r.checked=true}}else localStorage.removeItem(K)}catch(e){}};
 restore();addEventListener('pageshow',e=>{if(e.persisted){restore();laceShow()}});
-const save=()=>{try{const d={t:Date.now(),svcs:boxes.filter(b=>b.checked).map(b=>b.value),rush:$('rush').checked};ids.forEach(i=>d[i]=$(i).value);localStorage.setItem(K,JSON.stringify(d))}catch(e){}};
+const save=()=>{try{const d={t:Date.now(),svcs:boxes.filter(b=>b.checked).map(b=>b.value),rush:$('rush').checked,dlv:dlvVal()};ids.forEach(i=>d[i]=$(i).value);localStorage.setItem(K,JSON.stringify(d))}catch(e){}};
 const LACE=['Full Restoration','Lace Repair','Thumb & Pinky Loops'];
-const laceShow=()=>{$('laceWrap').hidden=!boxes.some(b=>b.checked&&LACE.includes(b.value))};laceShow();
+const laceShow=()=>{$('laceWrap').hidden=!boxes.some(b=>b.checked&&LACE.includes(b.value));shipShow()};laceShow();
 $('f').addEventListener('input',save);$('f').addEventListener('change',laceShow);
+for(const a of document.querySelectorAll('a[data-mail]'))a.addEventListener('click',()=>{document.querySelector('input[name=dlv][value=mail]').checked=true;shipShow();save()});
 for(const a of document.querySelectorAll('.svc>a[data-svc]'))a.addEventListener('click',()=>{const b=boxes.find(x=>x.value===a.dataset.svc);if(b&&!b.checked){b.checked=true;laceShow();save()}});
 const fmtDate=s=>{if(!s)return'';const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})};
 let text='';
 $('f').addEventListener('submit',async e=>{
   e.preventDefault();
   const v=i=>$(i).value.trim(),svcs=boxes.filter(b=>b.checked).map(b=>b.value),miss=[];
-  if(!v('name'))miss.push('your name');if(!v('phone'))miss.push('a phone number');if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v('email')))miss.push('a valid email');if(!v('glove'))miss.push('your glove and web');if(!svcs.length)miss.push('at least one service');if(API&&!($('photos').files||[]).length)miss.push('at least one photo of your glove');if(!$('ok').checked)miss.push('the OK to contact you');
+  if(!v('name'))miss.push('your name');if(!v('phone'))miss.push('a phone number');if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v('email')))miss.push('a valid email');if(!v('glove'))miss.push('your glove and web');if(!svcs.length)miss.push('at least one service');if(API&&!($('photos').files||[]).length)miss.push('at least one photo of your glove');const mail=isMail();if(!dlvVal())miss.push('whether you\'ll drop off or ship your glove');if(mail&&(!v('s_street')||!v('s_city')||!v('s_state')||!/^\d{5}(-?\d{4})?$/.test(v('s_zip'))))miss.push('your full return shipping address');if(!$('ok').checked)miss.push('the OK to contact you');
   if(miss.length){$('err').textContent='Please add '+miss.join(', ')+'.';return}
   $('err').textContent='';
   const lines=['AT Glove Repair service request','Name: '+v('name'),'Phone: '+v('phone')];
   lines.push('Email: '+v('email'));
   lines.push('Glove: '+v('glove'),'Services: '+svcs.join(', '));
-  if(!$('laceWrap').hidden&&v('lace'))lines.push('Lace color: '+v('lace'));lines.push('Turnaround: '+($('rush').checked?'RUSH, 24-48 hours (+$20 fee)':'Standard, about 1 week'));
+  if(!$('laceWrap').hidden&&v('lace'))lines.push('Lace color: '+v('lace'));if(!isMail())lines.push('Turnaround: '+($('rush').checked?'RUSH, 24-48 hours (+$20 fee)':'Standard, about 1 week'));
+  const shipTo=mail?[v('s_street')+(v('s_apt')?', '+v('s_apt'):''),v('s_city')+', '+v('s_state')+' '+v('s_zip')].join(', '):'';
+  lines.push(mail?'Delivery: MAIL-IN (return shipping $'+SHIP_FEE+') to '+shipTo:'Delivery: Drop-off in South Provo');
   if(v('heard'))lines.push('How they heard about me: '+v('heard'));if(v('notes'))lines.push('Notes: '+v('notes'));
   text=lines.join('\n');
   if(API){
     const btn=$('f').querySelector('button[type=submit]');btn.disabled=true;btn.textContent='Sending…';
     try{
       const photos=await readPhotos();
-      const body={name:v('name'),phone:v('phone'),email:v('email'),glove:v('glove'),services:svcs,lace:$('laceWrap').hidden?'':v('lace'),rush:$('rush').checked,heard:v('heard'),notes:v('notes'),photos};
+      const body={name:v('name'),phone:v('phone'),email:v('email'),glove:v('glove'),services:svcs,lace:$('laceWrap').hidden?'':v('lace'),rush:!mail&&$('rush').checked,delivery:mail?'mail':'drop',shipTo,heard:v('heard'),notes:v('notes'),photos};
       const r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)});
       const d=await r.json();
       if(d&&d.ok){$('sentNum').textContent='#'+d.order;$('f').style.display='none';$('sent').classList.add('show');$('sent').focus();try{localStorage.removeItem(K)}catch(x){}btn.disabled=false;btn.textContent='Send my request';return}
@@ -590,21 +637,24 @@ const DEMO={order:'12345',email:'demo@example.com',customer:'Sample Customer',gl
 const route=()=>{const om=location.hash==='#my-order';document.body.classList.toggle('ordermode',om);if(om){window.scrollTo(0,0);setTimeout(()=>$('onum').focus(),50)}else if(location.hash){const t=document.getElementById(location.hash.slice(1));if(t)t.scrollIntoView()}};
 addEventListener('hashchange',route);route();
 const showOrder=(o,demo)=>{
-  const k=stepOf(o.status),tot=Number(o.price||0)+Number(o.rush||0),paid=o.paid===true||/true|yes|paid/i.test(String(o.paid));
+  const k=stepOf(o.status),mail=/mail/i.test(o.delivery||''),ship=mail?Number(o.shipping||0):0,tot=Number(o.price||0)?Number(o.price||0)+Number(o.rush||0)+ship:0,paid=o.paid===true||/true|yes|paid/i.test(String(o.paid));
+  const lbl=i=>mail&&i===3?'Ready to ship':STEPS[i];
   const note=encodeURIComponent('AT Glove Repair order #'+o.order);
   const cardTot=Math.round(tot*(1+(typeof o.fee==='number'?o.fee:FEE))*100)/100;
   const venmo=VENMO?`https://venmo.com/${encodeURIComponent(VENMO)}?txn=pay&amount=${cardTot.toFixed(2)}&note=${note}`:'';
   $('ores').innerHTML=`<div class="card">
     <div class="head"><h3>${esc(o.glove||'Your glove')}</h3><span class="num">Order #${esc(o.order)}</span></div>
-    <p class="cur">Status: <b>${esc(STEPS[k])}</b>${o.service?' · '+esc(o.service):''}</p>
-    <ol class="track">${STEPS.map((t,i)=>`<li class="${i<k?'done':i===k?'now':''}">${esc(t)}</li>`).join('')}</ol>
+    <p class="cur">Status: <b>${esc(lbl(k))}</b>${o.service?' · '+esc(o.service):''}${mail?' · Mail-in':''}</p>
+    <ol class="track">${STEPS.map((t,i)=>`<li class="${i<k?'done':i===k?'now':''}">${esc(lbl(i))}</li>`).join('')}</ol>
+    ${mail&&o.tracking&&k>=3?`<p class="cur">Tracking: <a href="https://tools.usps.com/go/TrackConfirmAction?tLabels=${encodeURIComponent(o.tracking)}" target="_blank" rel="noopener" style="color:var(--seamInk)">${esc(o.tracking)}</a></p>`:''}
     <div class="tot">
       <span>${esc(o.service||'Service')}</span><span class="r">${o.price!==''&&o.price!=null?esc(money(o.price)):'Quote pending'}</span>
       ${Number(o.rush)?`<span>Rush fee</span><span class="r">${esc(money(o.rush))}</span>`:''}
+      ${ship&&Number(o.price)?`<span>Return shipping</span><span class="r">${esc(money(ship))}</span>`:''}
       ${tot&&cardTot>tot?`<span>Processing fee (3%)</span><span class="r">${esc(money(cardTot-tot))}</span>`:''}
       <span class="big">Total</span><span class="r big">${tot?esc(money(cardTot)):'—'}</span>
     </div>
-    <div class="pay">${paid?'<span class="paid">Paid, thank you!</span>':tot?(venmo?`<a class="btn red" href="${esc(venmo)}">Pay ${esc(money(cardTot))} with Venmo</a>`:'<span class="paid" style="background:#f3f3f3;color:#000">Venmo link coming soon</span>')+'<small>You can also pay with cash or card at pickup.</small>':'<small>I\'ll add your total once I\'ve looked at your glove.</small>'}</div>
+    <div class="pay">${paid?'<span class="paid">Paid, thank you!</span>':tot?(venmo?`<a class="btn red" href="${esc(venmo)}">Pay ${esc(money(cardTot))} with Venmo</a>`:'<span class="paid" style="background:#f3f3f3;color:#000">Venmo link coming soon</span>')+(mail?'<small>I\'ll ship your glove back as soon as your payment comes in.</small>':'<small>You can also pay with cash or card at pickup.</small>'):'<small>I\'ll add your total once I\'ve looked at your glove.</small>'}</div>
     ${k===4?`<div class="orev"><p><b>Thanks for trusting me with your glove!</b> If you're happy with it, a quick Google review helps my small business a ton.</p><a class="btn red revbtn" href="${REVIEW_URL}" target="_blank" rel="noopener"><span aria-hidden="true">★</span> Leave me a Google review</a></div>`:''}
     ${demo?'<p class="demo">This is a sample order to show how the page works. Real orders show up once the site is connected to my order sheet.</p>':''}
   </div>`;
