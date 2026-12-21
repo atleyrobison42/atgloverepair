@@ -219,9 +219,9 @@ a{color:inherit}.btn{display:inline-flex;align-items:center;justify-content:cent
     <p>I repair gloves from anywhere in the lower 48 states.</p>
     <ol>
       <li><b>Request a quote</b>Fill out the form and choose "Ship it to me."</li>
-      <li><b>Ship it to me</b>Once you OK the quote, I'll email you where to send it. You cover shipping to me.</li>
+      <li><b>Ship it to me</b>Once you OK the quote, I'll email you where to send it. You cover shipping to me (USPS Ground Advantage is usually cheapest).</li>
       <li><b>I fix it up</b>Same work as local gloves. Your quote includes a turnaround and shipping time for where you live.</li>
-      <li><b>Pay and I ship it back</b>Pay your total by Venmo, and I'll ship it back USPS Priority with tracking for a flat $15.</li>
+      <li><b>Pay and I ship it back</b>Pay your total by Venmo, and I'll ship it back USPS Ground Advantage with tracking. Return shipping is quoted for your location.</li>
     </ol>
     <a class="btn red" href="#request" data-mail="1">Start a mail-in request</a>
   </div>
@@ -348,7 +348,7 @@ input[type=file]{padding:10px;font-size:15px}
         </div>
       </fieldset>
       <div id="shipWrap" class="ship" hidden>
-        <p class="hint" style="margin:0"><b style="color:var(--ink);font-weight:600">Where are you shipping from?</b> I'll use your address to give you an accurate turnaround and shipping time with your quote, and to ship your glove back (flat $15, USPS Priority with tracking). Rush isn't available for shipped gloves.</p>
+        <p class="hint" style="margin:0"><b style="color:var(--ink);font-weight:600">Where are you shipping from?</b> I'll use your address to give you an accurate turnaround and shipping time with your quote, and to quote return shipping (USPS Ground Advantage with tracking). Rush isn't available for shipped gloves.</p>
         <label>Street address <em>*</em><input id="s_street" autocomplete="shipping address-line1"></label>
         <label>Apt / unit<input id="s_apt" autocomplete="shipping address-line2"></label>
         <div class="row3">
@@ -576,7 +576,6 @@ const K='atg-request-draft',ids=['name','phone','email','glove','lace','heard','
 // Mail-in: lower 48 states + DC only
 const STATES='AL AZ AR CA CO CT DE DC FL GA ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT NE NV NH NJ NM NY NC ND OH OK OR PA RI SC SD TN TX UT VT VA WA WV WI WY'.split(' ');
 $('s_state').insertAdjacentHTML('beforeend',STATES.map(x=>`<option>${x}</option>`).join(''));
-const SHIP_FEE=15;
 const dlvVal=()=>document.querySelector('input[name=dlv]:checked')?.value||'';
 const isMail=()=>dlvVal()==='mail';
 const shipShow=()=>{const m=isMail();$('shipWrap').hidden=!m;$('turnWrap').hidden=dlvVal()!=='drop';if(m)$('rush').checked=false};
@@ -604,7 +603,7 @@ $('f').addEventListener('submit',async e=>{
   lines.push('Glove: '+v('glove'),'Services: '+svcs.join(', '));
   if(!$('laceWrap').hidden&&v('lace'))lines.push('Lace color: '+v('lace'));if(!isMail())lines.push('Turnaround: '+($('rush').checked?'RUSH, 24-48 hours (+$20 fee)':'Standard, about 1 week'));
   const shipTo=mail?[v('s_street')+(v('s_apt')?', '+v('s_apt'):''),v('s_city')+', '+v('s_state')+' '+v('s_zip')].join(', '):'';
-  lines.push(mail?'Delivery: MAIL-IN (return shipping $'+SHIP_FEE+') to '+shipTo:'Delivery: Drop-off in South Provo');
+  lines.push(mail?'Delivery: MAIL-IN, ship back to '+shipTo:'Delivery: Drop-off in South Provo');
   if(v('heard'))lines.push('How they heard about me: '+v('heard'));if(v('notes'))lines.push('Notes: '+v('notes'));
   text=lines.join('\n');
   if(API){

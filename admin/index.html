@@ -63,7 +63,7 @@ td.r,th.r{text-align:right;white-space:nowrap}
 .f .full{grid-column:1/-1}
 .f input,.f select,.f textarea{min-height:42px;border:1.5px solid var(--line);border-radius:10px;padding:8px 10px;font-size:16px;font-weight:400;background:#fff}
 .f textarea{min-height:90px;resize:vertical}
-.ck[hidden]{display:none!important}.mi,.lo{display:grid}.mi[hidden],.lo[hidden]{display:none!important}.ck{display:flex!important;align-items:center;gap:8px;font-weight:500!important}
+.ck[hidden]{display:none!important}.mi,.lo{display:grid}.est{font-size:13px;line-height:1.5;padding:10px 12px;border-radius:10px;background:#fff7e0;border:1px solid #f0dc9c}.mi[hidden],.lo[hidden]{display:none!important}.ck{display:flex!important;align-items:center;gap:8px;font-weight:500!important}
 .ck input{width:20px;min-height:20px;height:20px;accent-color:#000}
 .tot{background:var(--card);border-radius:12px;padding:12px 14px;display:grid;grid-template-columns:1fr auto;gap:4px 12px;font-size:14px}
 .tot b{font-size:18px}
@@ -218,7 +218,8 @@ function openOrder(o){
     <label>Payment method<select id="e_payment">${PAY.map(p=>`<option value="${p}"${p===String(o.payment||'').toLowerCase()?' selected':''}>${p?p[0].toUpperCase()+p.slice(1):''}</option>`).join('')}${o.payment&&!PAY.includes(String(o.payment).toLowerCase())?`<option selected>${esc(o.payment)}</option>`:''}</select></label>
     <label class="ck" style="align-self:end;min-height:42px"><input type="checkbox" id="e_paid"${o.paid?' checked':''}>Paid</label>
     <label>Delivery<select id="e_delivery"><option${isMail(o)?'':' selected'}>Drop-off</option><option${isMail(o)?' selected':''}>Mail-in</option></select></label>
-    <span class="mi">${field('shipping','Return shipping ($)',isMail(o)?(o.shipping===''||o.shipping==null?15:o.shipping):'','number')}</span>
+    <span class="mi">${field('shipping','Return shipping ($)',isMail(o)?(o.shipping==null?'':o.shipping):'','number')}</span>
+    <div class="full mi est">${o.shipEstimate?'<b>USPS estimate:</b> '+esc(o.shipEstimate):'<b>USPS estimate:</b> none yet'}</div>
     <span class="full mi">${field('turnaround','Turnaround estimate (goes in the quote email)',o.turnaround||'')}</span>
     <label class="full mi">Ship back to<textarea id="e_shipTo" rows="2">${esc(o.shipTo||'')}</textarea></label>
     <span class="full mi">${field('tracking','Return tracking #',o.tracking||'')}</span>
@@ -246,7 +247,7 @@ function openOrder(o){
     document.querySelectorAll('#drawer .mi').forEach(x=>x.hidden=!m);document.querySelectorAll('#drawer .lo').forEach(x=>x.hidden=m);
     $('tot').innerHTML=isNaN(p)?'<span>Total</span><span>Needs a price</span>':`<span>Service</span><span>${money(p)}</span>${r?`<span>Rush</span><span>${money(r)}</span>`:''}${sh?`<span>Return shipping</span><span>${money(sh)}</span>`:''}${feeOf(o)?`<span>3% fee</span><span>${money((p+r+sh)*feeOf(o))}</span>`:''}<b>Total</b><b>${money((p+r+sh)*(1+feeOf(o)))}</b>`};
   upd();$('e_price').addEventListener('input',upd);if(DATA.hasRush)$('e_rush').addEventListener('input',upd);
-  $('e_delivery').addEventListener('change',()=>{if($('e_delivery').value==='Mail-in'&&$('e_shipping').value==='')$('e_shipping').value=15;upd()});$('e_shipping').addEventListener('input',upd);
+  $('e_delivery').addEventListener('change',upd);$('e_shipping').addEventListener('input',upd);
   $('close').onclick=closeDrawer;
   if($('t_go')){const fill=()=>{$('t_msg').value=smsFor(o,Number($('t_pick').value))};fill();$('t_pick').onchange=fill;
     $('t_go').onclick=()=>{const msg=$('t_msg').value;window.open('https://voice.google.com/u/0/messages?itemId=t.'+encodeURIComponent(smsNum(o.contact)),'_blank');
