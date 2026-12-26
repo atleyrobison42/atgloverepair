@@ -155,6 +155,9 @@ const dlBadge=o=>`<span class="dl${isMail(o)?' mail':''}">${isMail(o)?'📦 Mail
 const shipOf=o=>isMail(o)?Number(o.shipping||0):0;
 const total=o=>o.price===''?'':Math.round((Number(o.price)+(isMail(o)?0:Number(o.rush||0))+shipOf(o))*(1+feeOf(o))*100)/100;
 const smsNum=p=>{let d=String(p||'').replace(/\D/g,'');if(d.length===10)d='1'+d;return d.length===11&&d[0]==='1'?'+'+d:''};
+// Opens Google Voice in the Google account that owns (385) 204-5430, not whichever account the browser signed into first.
+const VOICE_ACCOUNT='atleyrobison42@gmail.com';
+const voiceUrl=n=>'https://accounts.google.com/AccountChooser?Email='+encodeURIComponent(VOICE_ACCOUNT)+'&continue='+encodeURIComponent('https://voice.google.com/messages?itemId=t.'+encodeURIComponent(n));
 const TXT=[1,3,4]; // statuses that get a text: Quote sent, Ready for pickup, Complete
 const REVIEW='https://search.google.com/local/writereview?placeid=ChIJiWUjP6Z_fGURbJkmLfopUSk';
 const smsText=(o,k)=>{const f=String(o.customer||'').trim().split(/\s+/)[0]||'there',g='your glove',t=total(o),amt=t===''?'':money(t);
@@ -291,7 +294,7 @@ function openOrder(o){
   $('e_delivery').addEventListener('change',upd);$('e_shipping').addEventListener('input',upd);
   $('close').onclick=closeDrawer;
   if($('t_go')){const fill=()=>{$('t_msg').value=smsFor(o,Number($('t_pick').value))};fill();$('t_pick').onchange=fill;
-    $('t_go').onclick=()=>{const msg=$('t_msg').value;window.open('https://voice.google.com/u/0/messages?itemId=t.'+encodeURIComponent(smsNum(o.contact)),'_blank');
+    $('t_go').onclick=()=>{const msg=$('t_msg').value;window.open(voiceUrl(smsNum(o.contact)),'_blank');
       (navigator.clipboard?navigator.clipboard.writeText(msg):Promise.reject()).then(()=>toast('Message copied. Paste it in Google Voice.')).catch(()=>{$('t_msg').select();toast('Copy the message, then paste it in Google Voice.')})}}
   $('save').onclick=async()=>{const b=$('save');b.disabled=true;svcAdd();
     const f={customer:$('e_customer').value.trim(),contact:$('e_contact').value.trim(),email:$('e_email').value.trim(),glove:$('e_glove').value.trim(),service:$('e_service').value.trim(),price:$('e_price').value.trim(),payment:$('e_payment').value,paid:$('e_paid').checked,notes:$('e_notes').value,delivery:$('e_delivery').value,shipTo:$('e_shipTo').value.trim(),tracking:$('e_tracking').value.trim(),turnaround:$('e_turnaround').value.trim()};
