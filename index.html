@@ -648,6 +648,8 @@ const DEMO={order:'12345',email:'demo@example.com',customer:'Sample Customer',gl
 const route=()=>{const om=location.hash==='#my-order';document.body.classList.toggle('ordermode',om);if(om){window.scrollTo(0,0);setTimeout(()=>$('onum').focus(),50)}else if(location.hash){const t=document.getElementById(location.hash.slice(1));if(t)t.scrollIntoView()}};
 addEventListener('hashchange',route);route();
 const showOrder=(o,demo)=>{
+  if(/declin/i.test(o.status||'')){$('ores').innerHTML=`<div class="card"><div class="head"><h3>${esc(o.glove||'Your glove')}</h3><span class="num">Order #${esc(o.order)}</span></div>
+    <p class="cur">Status: <b>Declined</b></p><p>I'm not able to take on this repair. Check your email for details, or text me at (385) 204-5430 with any questions.</p></div>`;return}
   const k=stepOf(o.status),mail=/mail/i.test(o.delivery||''),ship=mail?Number(o.shipping||0):0,tot=Number(o.price||0)?Number(o.price||0)+Number(o.rush||0)+ship:0,paid=o.paid===true||/true|yes|paid/i.test(String(o.paid));
   const lbl=i=>mail&&i===3?'Ready to ship':STEPS[i];
   const note=encodeURIComponent('AT Glove Repair order #'+o.order);
