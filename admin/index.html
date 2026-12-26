@@ -42,7 +42,8 @@ tbody tr{cursor:pointer}tbody tr:hover{background:var(--card)}
 td.r,th.r{text-align:right;white-space:nowrap}
 .sub{color:var(--mute);font-size:13px}
 .pill{display:inline-block;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap;background:#eee}
-.s0{background:#fff4d6;color:#7a5300}.s1{background:#e8f0ff;color:var(--navy)}.s2{background:#dfe8fb;color:#1f4fc4}.s3{background:var(--blue);color:#fff}.s4{background:#000;color:#fff}
+.s0{background:#fff4d6;color:#7a5300}.s1{background:#e8f0ff;color:var(--navy)}.s2{background:#dfe8fb;color:#1f4fc4}.s3{background:var(--blue);color:#fff}.s4{background:#000;color:#fff}.s5{background:#fbe4e2;color:#8e1b1b}
+.dl{display:inline-block;padding:2px 9px;border-radius:6px;font-size:12px;font-weight:600;white-space:nowrap;margin-top:4px;border:1.5px solid #000;background:#fff;color:#000}.dl.mail{background:#B8895B;border-color:#B8895B;color:#000}
 .paid{color:#1a7f37;font-weight:600}.unpaid{color:#b3261e;font-weight:600}
 .empty{padding:40px;text-align:center;color:var(--mute)}
 @media(max-width:760px){.stats{grid-template-columns:1fr 1fr}thead{display:none}tr{display:grid;grid-template-columns:1fr auto;padding:10px 0;border-bottom:1px solid var(--line)}td{border:0;padding:2px 4px}td.hide-m{display:none}}
@@ -61,6 +62,12 @@ td.r,th.r{text-align:right;white-space:nowrap}
 .f{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .f label{display:grid;gap:4px;font-size:13px;font-weight:600}
 .f .full{grid-column:1/-1}
+.svc .lab{font-size:13px;font-weight:600}
+.svcs{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 8px}
+.svcs button{min-height:40px;padding:0 14px;border-radius:999px;border:1.5px solid var(--line);background:#fff;cursor:pointer;font-size:14px;font-weight:500;text-align:left}
+.svcs button:hover{border-color:#000}.svcs button.on{background:var(--blue);border-color:var(--blue);color:#fff}
+.svcadd{display:flex;gap:8px}.svcadd input{flex:1}
+.decl{background:#fbe4e2;border-radius:12px;padding:12px 14px;margin-bottom:10px;font-size:14px}
 .f input,.f select,.f textarea{min-height:42px;border:1.5px solid var(--line);border-radius:10px;padding:8px 10px;font-size:16px;font-weight:400;background:#fff}
 .f textarea{min-height:90px;resize:vertical}
 .ck[hidden]{display:none!important}.mi,.lo{display:grid}.est{font-size:13px;line-height:1.5;padding:10px 12px;border-radius:10px;background:#fff7e0;border:1px solid #f0dc9c}.mi[hidden],.lo[hidden]{display:none!important}.ck{display:flex!important;align-items:center;gap:8px;font-weight:500!important}
@@ -111,6 +118,7 @@ body:not(.unlocked) header,body:not(.unlocked) main{visibility:hidden}
   <div class="tools">
     <input id="q" type="search" placeholder="Search name, glove, order #, email, phone">
     <div class="chips" id="chips"></div>
+    <div class="chips" id="dchips" role="group" aria-label="Drop-off or mail-in"></div>
   </div>
   <div id="list"><div class="loading">Loading orders…</div></div>
 </main>
@@ -131,16 +139,19 @@ body:not(.unlocked) header,body:not(.unlocked) main{visibility:hidden}
 const $=id=>document.getElementById(id);
 const esc=t=>String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const PAY=['','venmo','cash','card','zelle','apple cash'];
+const DECLINED='Declined'; // goes in the sheet's Status column; index 5, kept out of the 5 normal steps
+const SERVICES=['Full Restoration','Gamer Refresh','Lace Repair','Thumb & Pinky Loops','Leather Repair & Dye Work','Break-In','Not sure yet'];
 const STATUSES=['Request received','Quote sent','In progress','Ready for pickup','Complete'];
-let DATA={orders:[],statuses:STATUSES,hasRush:false,fee:.03},filter='active',q='',cur=null;
+let DATA={orders:[],statuses:STATUSES,hasRush:false,fee:.03},filter='active',dlv='',q='',cur=null;
 const money=n=>n===''||n==null||isNaN(n)?'—':'$'+Number(n).toFixed(2).replace(/\.00$/,'');
-const idx=s=>{s=String(s||'').toLowerCase();const L=DATA.statuses.map(x=>x.toLowerCase());let i=L.indexOf(s);if(i>-1)return i;
+const idx=s=>{s=String(s||'').toLowerCase();const L=DATA.statuses.map(x=>x.toLowerCase());let i=L.indexOf(s);if(i>-1)return i;if(/declin/.test(s))return 5;
   if(/request/.test(s))return 0;if(/quote|receiv/.test(s))return 1;if(/progress/.test(s))return 2;if(/ready/.test(s))return 3;if(/complete|picked/.test(s))return 4;return -1};
 const FEE_START=new Date(2026,11,12);
 const feeOf=o=>{if(typeof o.fee==='number')return o.fee;const s=String(o.date||'').trim();if(!s)return DATA.fee;
   const m=s.match(/^(\d{1,2})\/(\d{1,2})(?:\/(\d{2,4}))?$/);let d=m?new Date(m[3]?(+m[3]<100?2000+ +m[3]:+m[3]):2026,m[1]-1,+m[2]):new Date(s);
   return isNaN(d)?DATA.fee:d>=FEE_START?DATA.fee:0};
 const isMail=o=>/mail/i.test(o.delivery||'');
+const dlBadge=o=>`<span class="dl${isMail(o)?' mail':''}">${isMail(o)?'📦 Mail-in':'Drop-off'}</span>`;
 const shipOf=o=>isMail(o)?Number(o.shipping||0):0;
 const total=o=>o.price===''?'':Math.round((Number(o.price)+(isMail(o)?0:Number(o.rush||0))+shipOf(o))*(1+feeOf(o))*100)/100;
 const smsNum=p=>{let d=String(p||'').replace(/\D/g,'');if(d.length===10)d='1'+d;return d.length===11&&d[0]==='1'?'+'+d:''};
@@ -178,44 +189,69 @@ function load(keep){
 
 function render(){
   const O=DATA.orders;
-  const active=O.filter(o=>idx(o.status)!==4);
-  const owed=O.filter(o=>!o.paid&&o.price!==''&&idx(o.status)>=3).reduce((a,o)=>a+total(o),0);
+  const active=O.filter(o=>idx(o.status)<4);
+  const owed=O.filter(o=>!o.paid&&o.price!==''&&(idx(o.status)===3||idx(o.status)===4)).reduce((a,o)=>a+total(o),0);
   $('stats').innerHTML=[
     ['active','Active orders',active.length],
     ['s0','New requests',O.filter(o=>idx(o.status)===0).length],
     ['s3','Ready for pickup',O.filter(o=>idx(o.status)===3).length],
     ['unpaid','Owed (ready or done, unpaid)',money(owed)]
   ].map(([k,l,v])=>`<div class="stat" data-f="${k}"><b>${esc(v)}</b><span>${esc(l)}</span></div>`).join('');
-  const chips=[['active','Active'],['all','All'],...DATA.statuses.map((s,i)=>['s'+i,s]),['unpaid','Unpaid']];
+  const chips=[['active','Active'],['all','All'],...DATA.statuses.map((s,i)=>['s'+i,s]),['s5',DECLINED],['unpaid','Unpaid']];
   $('chips').innerHTML=chips.map(([k,l])=>`<button class="chip${filter===k?' on':''}" data-f="${k}">${esc(l)}</button>`).join('');
   const qq=q.toLowerCase();
-  const list=O.filter(o=>{
+  const base=O.filter(o=>{
     const i=idx(o.status);
-    if(filter==='active'&&i===4)return false;
-    if(filter==='unpaid'&&(o.paid||o.price===''))return false;
+    if(filter==='active'&&i>=4)return false;
+    if(filter==='unpaid'&&(o.paid||o.price===''||i===5))return false;
     if(/^s\d$/.test(filter)&&i!==+filter[1])return false;
     return !qq||[o.order,o.customer,o.glove,o.email,o.contact,o.service].join(' ').toLowerCase().includes(qq);
   });
+  const mailN=base.filter(isMail).length;
+  $('dchips').innerHTML=[['','Both',base.length],['drop','Drop-off',base.length-mailN],['mail','📦 Mail-in',mailN]].map(([k,l,n])=>`<button class="chip${dlv===k?' on':''}" data-d="${k}" aria-pressed="${dlv===k}">${l} (${n})</button>`).join('');
+  const list=dlv?base.filter(o=>isMail(o)===(dlv==='mail')):base;
   $('list').innerHTML=list.length?`<table><thead><tr><th>Order</th><th>Customer</th><th class="hide-m">Glove / service</th><th>Status</th><th class="r">Total</th></tr></thead><tbody>${list.map(o=>{const i=idx(o.status);return `<tr data-o="${esc(o.order)}">
     <td><b>#${esc(o.order)}</b><div class="sub">${esc(o.date)}</div></td>
     <td>${esc(o.customer)}<div class="sub">${esc(o.glove)}</div></td>
     <td class="hide-m">${esc(o.glove)}<div class="sub">${esc(o.service)}${o.rush?' · RUSH':''}</div></td>
-    <td><span class="pill s${i}">${esc(i>-1?(isMail(o)&&i===3?'Ready to ship':STATUSES[i]):(o.status||'No status'))}</span>${isMail(o)?' <span class="sub">📦 Mail-in</span>':''}</td>
-    <td class="r">${esc(money(total(o)))}<div class="sub ${o.paid?'paid':o.price!==''?'unpaid':''}">${o.paid?'Paid':o.price!==''?'Unpaid':'Needs quote'}</div></td></tr>`}).join('')}</tbody></table>`:'<div class="empty">No orders here.</div>';
+    <td><span class="pill s${i}">${esc(i===5?DECLINED:i>-1?(isMail(o)&&i===3?'Ready to ship':STATUSES[i]):(o.status||'No status'))}</span> ${dlBadge(o)}</td>
+    <td class="r">${esc(money(total(o)))}<div class="sub ${o.paid?'paid':i===5?'':o.price!==''?'unpaid':''}">${o.paid?'Paid':i===5?'':o.price!==''?'Unpaid':'Needs quote'}</div></td></tr>`}).join('')}</tbody></table>`:'<div class="empty">No orders here.</div>';
 }
 
 function field(k,l,v,type,extra){return `<label class="${extra||''}">${esc(l)}<input id="e_${k}" type="${type||'text'}" value="${esc(v)}"${type==='number'?' step="0.01" min="0" inputmode="decimal"':''}></label>`}
 
+// Service picker: tap to turn services on or off, or type one that isn't on the list.
+function svcField(v){return `<div class="full svc"><span class="lab">Services</span><div class="svcs" id="svcs"></div>
+  <div class="svcadd"><input id="svcNew" placeholder="Other service" aria-label="Other service"><button type="button" class="btn" id="svcAdd">Add</button></div>
+  <input type="hidden" id="e_service" value="${esc(v)}"></div>`}
+const svcSplit=v=>String(v||'').split(',').map(x=>x.trim()).filter(Boolean);
+const svcSame=(a,b)=>a.toLowerCase()===b.toLowerCase();
+function svcBind(){
+  const extra=svcSplit($('e_service').value).filter(x=>!SERVICES.some(s=>svcSame(s,x)));
+  const draw=()=>{const on=svcSplit($('e_service').value);
+    $('svcs').innerHTML=[...SERVICES,...extra].map(s=>{const y=on.some(x=>svcSame(x,s));return `<button type="button" class="${y?'on':''}" aria-pressed="${y}" data-v="${esc(s)}">${esc(s)}</button>`}).join('')};
+  $('svcs').onclick=e=>{const b=e.target.closest('button');if(!b)return;const s=b.dataset.v,on=svcSplit($('e_service').value);
+    $('e_service').value=(on.some(x=>svcSame(x,s))?on.filter(x=>!svcSame(x,s)):[...on,s]).join(', ');draw()};
+  const add=()=>{for(const s of svcSplit($('svcNew').value)){const on=svcSplit($('e_service').value);
+      if(![...SERVICES,...extra].some(x=>svcSame(x,s)))extra.push(s);
+      if(!on.some(x=>svcSame(x,s)))$('e_service').value=[...on,s].join(', ')}
+    $('svcNew').value='';draw()};
+  $('svcAdd').onclick=add;$('svcNew').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();add()}};
+  draw();return add; // call before saving, so a typed service counts even if Add wasn't tapped
+}
+
 function openOrder(o){
   cur=o;const i=idx(o.status);
   $('drawer').innerHTML=`
-  <div class="dh"><div><h2 style="font-size:24px">#${esc(o.order)} · ${esc(o.customer)}</h2><div class="sub">${esc(o.glove)} · ordered ${esc(o.date)}</div></div><button class="x" id="close" aria-label="Close">×</button></div>
+  <div class="dh"><div><h2 style="font-size:24px">#${esc(o.order)} · ${esc(o.customer)}</h2><div class="sub">${esc(o.glove)} · ordered ${esc(o.date)}</div>${dlBadge(o)}</div><button class="x" id="close" aria-label="Close">×</button></div>
   <div class="sec" style="border:0;padding-top:0"><h3>Status <span class="sub" style="font-weight:400">(clicking one emails the customer, like changing it in the sheet)</span></h3>
-    <div class="steps">${DATA.statuses.map((s,k)=>`<button class="step ${k===i?'on':k<i?'done':''}" data-s="${esc(s)}">${esc(s)}</button>`).join('')}</div></div>
+    ${i===5?'<div class="decl"><b>Declined.</b> This request is out of your active list. Tap Request received to bring it back.</div>':''}
+    <div class="steps">${DATA.statuses.map((s,k)=>`<button class="step ${k===i?'on':k<i&&i<5?'done':''}" data-s="${esc(s)}">${esc(s)}</button>`).join('')}</div>
+    ${i===5?'':'<div class="row"><button class="btn red" id="decline">Decline request</button></div>'}</div>
   <div class="sec"><h3>Order</h3><div class="f">
     ${field('customer','Customer',o.customer)}${field('contact','Phone',o.contact,'tel')}
     ${field('email','Email',o.email,'email','full')}
-    ${field('glove','Glove',o.glove)}${field('service','Service',o.service)}
+    ${field('glove','Glove',o.glove,'text','full')}${svcField(o.service)}
     ${field('price','Price ($)',o.price,'number')}
     ${DATA.hasRush?`<span class="lo">${field('rush','Rush fee ($)',o.rush||'','number')}</span>`:'<span></span>'}
     <label>Payment method<select id="e_payment">${PAY.map(p=>`<option value="${p}"${p===String(o.payment||'').toLowerCase()?' selected':''}>${p?p[0].toUpperCase()+p.slice(1):''}</option>`).join('')}${o.payment&&!PAY.includes(String(o.payment).toLowerCase())?`<option selected>${esc(o.payment)}</option>`:''}</select></label>
@@ -245,6 +281,8 @@ function openOrder(o){
     <div class="row"><button class="btn" id="sendMail">Send email</button></div></div>
   <div class="sec"><h3>Delete order</h3><p class="sub">Removes this order from your Google Sheet for good. No email goes to the customer.</p>
     <div class="row"><button class="btn red" id="delOrder">Delete order #${esc(o.order)}</button></div></div>`;
+  const svcAdd=svcBind();
+  if($('decline'))$('decline').onclick=()=>askDecline(o);
   $('delOrder').onclick=()=>askDelete(o);
   const upd=()=>{const m=$('e_delivery').value==='Mail-in',p=parseFloat($('e_price').value),r=m?0:DATA.hasRush?parseFloat($('e_rush').value)||0:Number(o.rush||0),sh=m?parseFloat($('e_shipping').value)||0:0;
     document.querySelectorAll('#drawer .mi').forEach(x=>x.hidden=!m);document.querySelectorAll('#drawer .lo').forEach(x=>x.hidden=m);
@@ -255,7 +293,7 @@ function openOrder(o){
   if($('t_go')){const fill=()=>{$('t_msg').value=smsFor(o,Number($('t_pick').value))};fill();$('t_pick').onchange=fill;
     $('t_go').onclick=()=>{const msg=$('t_msg').value;window.open('https://voice.google.com/u/0/messages?itemId=t.'+encodeURIComponent(smsNum(o.contact)),'_blank');
       (navigator.clipboard?navigator.clipboard.writeText(msg):Promise.reject()).then(()=>toast('Message copied. Paste it in Google Voice.')).catch(()=>{$('t_msg').select();toast('Copy the message, then paste it in Google Voice.')})}}
-  $('save').onclick=async()=>{const b=$('save');b.disabled=true;
+  $('save').onclick=async()=>{const b=$('save');b.disabled=true;svcAdd();
     const f={customer:$('e_customer').value.trim(),contact:$('e_contact').value.trim(),email:$('e_email').value.trim(),glove:$('e_glove').value.trim(),service:$('e_service').value.trim(),price:$('e_price').value.trim(),payment:$('e_payment').value,paid:$('e_paid').checked,notes:$('e_notes').value,delivery:$('e_delivery').value,shipTo:$('e_shipTo').value.trim(),tracking:$('e_tracking').value.trim(),turnaround:$('e_turnaround').value.trim()};
     f.shipping=f.delivery==='Mail-in'?$('e_shipping').value.trim():'';
     if(DATA.hasRush)f.rush=f.delivery==='Mail-in'?'':$('e_rush').value.trim();
@@ -284,6 +322,15 @@ function askDelete(o){
   $('mYes').onclick=async()=>{$('modal').classList.remove('on');toast('Deleting…');
     try{toast(await call('adminDeleteOrder',o.row,o.order));closeDrawer();await load()}catch(e){toast(e.message,true)}};
 }
+function askDecline(o){
+  $('mTitle').textContent='Decline #'+o.order+'?';
+  $('mText').textContent='This moves '+(o.customer||'this customer')+'’s request out of Active and into Declined. No email goes out. You can bring it back any time.';
+  $('mEmailWrap').hidden=true;$('mYes').textContent='Yes, decline it';$('mYes').classList.add('danger');
+  $('modal').classList.add('on');
+  $('mNo').onclick=()=>$('modal').classList.remove('on');
+  $('mYes').onclick=async()=>{$('modal').classList.remove('on');toast('Updating…');
+    try{await call('adminSetStatus',o.row,o.order,DECLINED,false);closeDrawer();await load();toast('Moved #'+o.order+' to Declined.')}catch(e){toast(e.message,true)}};
+}
 function askStatus(o,s){
   $('mYes').textContent='Yes, change it';$('mYes').classList.remove('danger');
   $('mTitle').textContent='Change #'+o.order+' to “'+s+'”?';
@@ -303,14 +350,15 @@ function newOrder(){
   $('drawer').innerHTML=`<div class="dh"><h2 style="font-size:24px">New order</h2><button class="x" id="close" aria-label="Close">×</button></div>
   <p class="sub">For gloves that come in by text, DM or in person. It gets an order number like the website ones.</p>
   <div class="f" style="margin-top:14px">${field('customer','Customer *','')}${field('contact','Phone','','tel')}${field('email','Email','','email','full')}
-  ${field('glove','Glove','')}${field('service','Service','')}${field('price','Price ($)','','number')}
+  ${field('glove','Glove','','text','full')}${svcField('')}${field('price','Price ($)','','number')}
   ${DATA.hasRush?field('rush','Rush fee ($)','','number'):'<span></span>'}
   <label>Starting status<select id="e_status">${DATA.statuses.map((s,k)=>`<option${k===0?' selected':''}>${esc(s)}</option>`).join('')}</select></label>
   <label>Payment method<select id="e_payment">${PAY.map(p=>`<option value="${p}">${p?p[0].toUpperCase()+p.slice(1):''}</option>`).join('')}</select></label>
   <label class="full">Notes<textarea id="e_notes"></textarea></label></div>
   <div class="row"><button class="btn blue" id="add">Add order</button></div>`;
+  const svcAdd=svcBind();
   $('close').onclick=closeDrawer;
-  $('add').onclick=async()=>{const b=$('add');b.disabled=true;
+  $('add').onclick=async()=>{const b=$('add');b.disabled=true;svcAdd();
     const f={customer:$('e_customer').value.trim(),contact:$('e_contact').value.trim(),email:$('e_email').value.trim(),glove:$('e_glove').value.trim(),service:$('e_service').value.trim(),price:$('e_price').value.trim(),payment:$('e_payment').value,status:$('e_status').value,notes:$('e_notes').value};
     if(DATA.hasRush)f.rush=$('e_rush').value.trim();
     try{toast(await call('adminAddOrder',f));closeDrawer();await load()}catch(e){toast(e.message,true)}b.disabled=false};
@@ -318,6 +366,7 @@ function newOrder(){
 }
 
 document.addEventListener('click',e=>{
+  const dd=e.target.closest('[data-d]');if(dd){dlv=dd.dataset.d;render();return}
   const f=e.target.closest('[data-f]');if(f){filter=f.dataset.f;render();return}
   const r=e.target.closest('tr[data-o]');if(r){const o=DATA.orders.find(x=>x.order===r.dataset.o);if(o)openOrder(o)}
 });
