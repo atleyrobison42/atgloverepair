@@ -67,6 +67,7 @@ td.r,th.r{text-align:right;white-space:nowrap}
 .svcs button{min-height:40px;padding:0 14px;border-radius:999px;border:1.5px solid var(--line);background:#fff;cursor:pointer;font-size:14px;font-weight:500;text-align:left}
 .svcs button:hover{border-color:#000}.svcs button.on{background:var(--blue);border-color:var(--blue);color:#fff}
 .svcadd{display:flex;gap:8px}.svcadd input{flex:1}
+.first{margin-top:14px;border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:14px}.first p{margin:4px 0 0}.first .row{margin:10px 0 8px}
 .decl{background:#fbe4e2;border-radius:12px;padding:12px 14px;margin-bottom:10px;font-size:14px}
 .f input,.f select,.f textarea{min-height:42px;border:1.5px solid var(--line);border-radius:10px;padding:8px 10px;font-size:16px;font-weight:400;background:#fff}
 .f textarea{min-height:90px;resize:vertical}
@@ -157,7 +158,8 @@ const total=o=>o.price===''?'':Math.round((Number(o.price)+(isMail(o)?0:Number(o
 const smsNum=p=>{let d=String(p||'').replace(/\D/g,'');if(d.length===10)d='1'+d;return d.length===11&&d[0]==='1'?'+'+d:''};
 // Opens Google Voice in the Google account that owns (385) 204-5430, not whichever account the browser signed into first.
 const VOICE_ACCOUNT='atleyrobison42@gmail.com';
-const voiceUrl=n=>'https://accounts.google.com/AccountChooser?Email='+encodeURIComponent(VOICE_ACCOUNT)+'&continue='+encodeURIComponent('https://voice.google.com/messages?itemId=t.'+encodeURIComponent(n));
+const voiceUrl=n=>'https://accounts.google.com/AccountChooser?Email='+encodeURIComponent(VOICE_ACCOUNT)+'&continue='+encodeURIComponent('https://voice.google.com/messages'+(n?'?itemId=t.'+encodeURIComponent(n):''));
+const copyText=x=>navigator.clipboard?navigator.clipboard.writeText(x):Promise.reject(new Error('no clipboard'));
 const TXT=[1,3,4]; // statuses that get a text: Quote sent, Ready for pickup, Complete
 const REVIEW='https://search.google.com/local/writereview?placeid=ChIJiWUjP6Z_fGURbJkmLfopUSk';
 const smsText=(o,k)=>{const f=String(o.customer||'').trim().split(/\s+/)[0]||'there',g='your glove',t=total(o),amt=t===''?'':money(t);
@@ -273,7 +275,10 @@ function openOrder(o){
     ${smsNum(o.contact)?`<div class="f"><label class="full">Message<select id="t_pick">${TXT.map(k=>`<option value="${k}"${k===(i<=1?1:i===2?3:i)?' selected':''}>${esc(isMail(o)&&k===3?'Ready to ship':DATA.statuses[k])}</option>`).join('')}</select></label>
     <label class="full"><textarea id="t_msg" rows="4"></textarea></label></div>
     <div class="row"><button class="btn blue" id="t_go">Copy text &amp; open Google Voice</button></div>
-    <p class="sub" style="margin-top:8px">Copies the message and opens your chat with <span style="white-space:nowrap">${esc(o.contact)}</span>. Paste it in and hit send.</p>`:'<p class="sub">Add a phone number to this order to text the customer.</p>'}</div>
+    <p class="sub" style="margin-top:8px">Copies the message and opens your chat with <span style="white-space:nowrap">${esc(o.contact)}</span>. Paste it in and hit send.</p>
+    <div class="first"><b>First time texting them?</b><p class="sub">Google Voice can't open a new chat by itself, so do these two steps once.</p>
+      <div class="row"><button class="btn" id="t_num">1. Copy number &amp; open Google Voice</button><button class="btn" id="t_copy">2. Copy message</button></div>
+      <p class="sub">After step 1, start a new message and paste the number. Then come back for step 2.</p></div>`:'<p class="sub">Add a phone number to this order to text the customer.</p>'}</div>
   <div class="sec"><h3>Email history</h3><div class="hist">
     <div>Last status email: <b>${esc(o.lastStatus||'none yet')}</b>${o.lastDate?' · '+esc(o.lastDate):''}</div>
     <div>90-day follow-up: ${o.fuSent?'<b>sent</b> '+esc(o.fuDate):'not sent yet'}</div></div>
@@ -294,6 +299,9 @@ function openOrder(o){
   $('e_delivery').addEventListener('change',upd);$('e_shipping').addEventListener('input',upd);
   $('close').onclick=closeDrawer;
   if($('t_go')){const fill=()=>{$('t_msg').value=smsFor(o,Number($('t_pick').value))};fill();$('t_pick').onchange=fill;
+    $('t_num').onclick=()=>{const n=smsNum(o.contact),c=copyText(n);window.open(voiceUrl(''),'_blank');
+      c.then(()=>toast('Number copied. Start a new message in Google Voice and paste it.')).catch(()=>toast('Couldn’t copy. The number is '+o.contact+'.',true))};
+    $('t_copy').onclick=()=>copyText($('t_msg').value).then(()=>toast('Message copied. Paste it in Google Voice.')).catch(()=>{$('t_msg').select();toast('Copy the selected message, then paste it in Google Voice.',true)});
     $('t_go').onclick=()=>{const msg=$('t_msg').value;window.open(voiceUrl(smsNum(o.contact)),'_blank');
       (navigator.clipboard?navigator.clipboard.writeText(msg):Promise.reject()).then(()=>toast('Message copied. Paste it in Google Voice.')).catch(()=>{$('t_msg').select();toast('Copy the message, then paste it in Google Voice.')})}}
   $('save').onclick=async()=>{const b=$('save');b.disabled=true;svcAdd();
