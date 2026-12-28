@@ -66,6 +66,9 @@ td.r,th.r{text-align:right;white-space:nowrap}
 .svcs{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 8px}
 .svcs button{min-height:40px;padding:0 14px;border-radius:999px;border:1.5px solid var(--line);background:#fff;cursor:pointer;font-size:14px;font-weight:500;text-align:left}
 .svcs button:hover{border-color:#000}.svcs button.on{background:var(--blue);border-color:var(--blue);color:#fff}
+.svcl{margin-top:12px;border:1.5px solid var(--line);border-radius:12px;padding:10px 12px}.svcl:empty{display:none}
+.svcl .ln{display:grid;grid-template-columns:1fr 110px;gap:10px;align-items:center;margin-top:8px;font-size:14px;font-weight:500}.svcl .ln input{margin:0}
+#drawer input[readonly]{background:var(--card);color:var(--mute)}
 .svcadd{display:flex;gap:8px}.svcadd input{flex:1}
 .first{margin-top:14px;border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:14px}.first p{margin:4px 0 0}.first .row{margin:10px 0 8px}
 .ph{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
@@ -152,6 +155,7 @@ const esc=t=>String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;'
 const PAY=['','venmo','cash','card','zelle','apple cash'];
 const DECLINED='Declined'; // goes in the sheet's Status column; index 5, kept out of the 5 normal steps
 const SERVICES=['Full Restoration','Gamer Refresh','Lace Repair','Thumb & Pinky Loops','Leather Repair & Dye Work','Break-In','Not sure yet'];
+const STD_PRICE={'full restoration':79,'gamer refresh':35,'lace repair':20,'thumb & pinky loops':30,'break-in':40}; // starting prices from the website, used by the Fill button
 const STATUSES=['Request received','Quote sent','In progress','Ready for pickup','Complete'];
 let DATA={orders:[],statuses:STATUSES,hasRush:false,fee:.03},filter='active',dlv='',q='',cur=null;
 const money=n=>n===''||n==null||isNaN(n)?'—':'$'+Number(n).toFixed(2).replace(/\.00$/,'');
@@ -240,12 +244,32 @@ function field(k,l,v,type,extra){return `<label class="${extra||''}">${esc(l)}<i
 // Service picker: tap to turn services on or off, or type one that isn't on the list.
 function svcField(v){return `<div class="full svc"><span class="lab">Services</span><div class="svcs" id="svcs"></div>
   <div class="svcadd"><input id="svcNew" placeholder="Other service" aria-label="Other service"><button type="button" class="btn" id="svcAdd">Add</button></div>
-  <input type="hidden" id="e_service" value="${esc(v)}"></div>`}
+  <input type="hidden" id="e_service" value="${esc(v)}"><div class="svcl" id="svcLines"></div></div>`}
 const svcSplit=v=>String(v||'').split(',').map(x=>x.trim()).filter(Boolean);
 const svcSame=(a,b)=>a.toLowerCase()===b.toLowerCase();
-function svcBind(){
+const NOPRICE=/^not sure yet$/i;
+// "Gamer Refresh: 35" per line -> [{name,amt}]
+const bdParse=t=>String(t||'').split('\n').map(x=>x.trim().match(/^(.+):\s*\$?(\d+(?:\.\d+)?)$/)).filter(Boolean).map(m=>({name:m[1].trim(),amt:Number(m[2])}));
+const cents=n=>Math.round(n*100)/100;
+// A saved breakdown only counts while it still adds up to the order's price.
+const bdOf=o=>{const L=bdParse(o.breakdown);return L.length&&o.price!==''&&cents(L.reduce((a,x)=>a+x.amt,0))===cents(Number(o.price))?L:[]};
+function svcBind(o){
+  const amt={};let had=false;
+  if(o){const L=bdOf(o),on=svcSplit(o.service).filter(s=>!NOPRICE.test(s));
+    if(L.length)L.forEach(x=>amt[x.name.toLowerCase()]=String(x.amt));
+    else if(on.length===1&&Number(o.price)>0)amt[on[0].toLowerCase()]=String(o.price)}
+  const priced=()=>svcSplit($('e_service').value).filter(s=>!NOPRICE.test(s));
+  const val=s=>{const v=String(amt[s.toLowerCase()]||'').trim();return v===''||isNaN(v)||Number(v)<0?null:Number(v)};
+  const sync=()=>{if(!DATA.hasBreakdown)return;const L=priced().map(val).filter(x=>x!==null),p=$('e_price');
+    p.readOnly=L.length>0;p.title=L.length?'Adds up from the service prices above':'';
+    if(L.length)p.value=cents(L.reduce((a,b)=>a+b,0));else if(had)p.value='';
+    had=L.length>0;p.dispatchEvent(new Event('input'))};
+  const lines=()=>{if(!DATA.hasBreakdown)return;const S=priced(),fill=S.filter(s=>STD_PRICE[s.toLowerCase()]!==undefined&&val(s)===null);
+    $('svcLines').innerHTML=S.length?`<span class="lab">Price for each service <span class="sub" style="font-weight:400">(the customer sees these in the quote)</span></span>${S.map((s,i)=>`<label class="ln"><span>${esc(s)}</span><input type="number" step="0.01" min="0" inputmode="decimal" data-i="${i}" placeholder="$" value="${esc(amt[s.toLowerCase()]||'')}"></label>`).join('')}${fill.length?'<div class="row"><button type="button" class="btn" id="svcStd">Fill in starting prices</button></div>':''}`:'';
+    $('svcLines').oninput=e=>{amt[S[e.target.dataset.i].toLowerCase()]=e.target.value;sync()};
+    if($('svcStd'))$('svcStd').onclick=()=>{fill.forEach(s=>{if(val(s)===null)amt[s.toLowerCase()]=String(STD_PRICE[s.toLowerCase()])});lines();sync()}};
   const extra=svcSplit($('e_service').value).filter(x=>!SERVICES.some(s=>svcSame(s,x)));
-  const draw=()=>{const on=svcSplit($('e_service').value);
+  const draw=()=>{const on=svcSplit($('e_service').value);lines();sync();
     $('svcs').innerHTML=[...SERVICES,...extra].map(s=>{const y=on.some(x=>svcSame(x,s));return `<button type="button" class="${y?'on':''}" aria-pressed="${y}" data-v="${esc(s)}">${esc(s)}</button>`}).join('')};
   $('svcs').onclick=e=>{const b=e.target.closest('button');if(!b)return;const s=b.dataset.v,on=svcSplit($('e_service').value);
     $('e_service').value=(on.some(x=>svcSame(x,s))?on.filter(x=>!svcSame(x,s)):[...on,s]).join(', ');draw()};
@@ -254,7 +278,12 @@ function svcBind(){
       if(!on.some(x=>svcSame(x,s)))$('e_service').value=[...on,s].join(', ')}
     $('svcNew').value='';draw()};
   $('svcAdd').onclick=add;$('svcNew').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();add()}};
-  draw();return add; // call before saving, so a typed service counts even if Add wasn't tapped
+  draw();
+  // Call before saving: counts a typed service even if Add wasn't tapped, and returns the breakdown text.
+  return ()=>{add();if(!DATA.hasBreakdown)return undefined;const S=priced(),miss=S.filter(s=>val(s)===null);
+    if(miss.length===S.length)return '';
+    if(miss.length)throw new Error('Add a price for '+miss.join(' and ')+' (0 if it\u2019s included).');
+    return S.map(s=>s+': '+val(s)).join('\n')}
 }
 
 function openOrder(o){
@@ -302,12 +331,12 @@ function openOrder(o){
     <div class="row"><button class="btn" id="sendMail">Send email</button></div></div>
   <div class="sec"><h3>Delete order</h3><p class="sub">Removes this order from your Google Sheet for good. No email goes to the customer.</p>
     <div class="row"><button class="btn red" id="delOrder">Delete order #${esc(o.order)}</button></div></div>`;
-  const svcAdd=svcBind();
+  const svcAdd=svcBind(o);
   if($('decline'))$('decline').onclick=()=>askDecline(o);
   $('delOrder').onclick=()=>askDelete(o);
   const upd=()=>{const m=$('e_delivery').value==='Mail-in',p=parseFloat($('e_price').value),r=m?0:DATA.hasRush?parseFloat($('e_rush').value)||0:Number(o.rush||0),sh=m?parseFloat($('e_shipping').value)||0:0;
     document.querySelectorAll('#drawer .mi').forEach(x=>x.hidden=!m);document.querySelectorAll('#drawer .lo').forEach(x=>x.hidden=m);
-    $('tot').innerHTML=isNaN(p)?'<span>Total</span><span>Needs a price</span>':`<span>Service</span><span>${money(p)}</span>${r?`<span>Rush</span><span>${money(r)}</span>`:''}${sh?`<span>Return shipping</span><span>${money(sh)}</span>`:''}${feeOf(o)?`<span>3% fee</span><span>${money((p+r+sh)*feeOf(o))}</span>`:''}<b>Total</b><b>${money((p+r+sh)*(1+feeOf(o)))}</b>`};
+    $('tot').innerHTML=isNaN(p)?'<span>Total</span><span>Needs a price</span>':`<span>Services</span><span>${money(p)}</span>${r?`<span>Rush</span><span>${money(r)}</span>`:''}${sh?`<span>Return shipping</span><span>${money(sh)}</span>`:''}${feeOf(o)?`<span>3% fee</span><span>${money((p+r+sh)*feeOf(o))}</span>`:''}<b>Total</b><b>${money((p+r+sh)*(1+feeOf(o)))}</b>`};
   upd();$('e_price').addEventListener('input',upd);if(DATA.hasRush)$('e_rush').addEventListener('input',upd);
   $('e_delivery').addEventListener('change',upd);$('e_shipping').addEventListener('input',upd);
   $('close').onclick=closeDrawer;
@@ -317,8 +346,9 @@ function openOrder(o){
     $('t_copy').onclick=()=>copyText($('t_msg').value).then(()=>toast('Message copied. Paste it in Google Voice.')).catch(()=>{$('t_msg').select();toast('Copy the selected message, then paste it in Google Voice.',true)});
     $('t_go').onclick=()=>{const msg=$('t_msg').value;window.open(voiceUrl(smsNum(o.contact)),'_blank');
       (navigator.clipboard?navigator.clipboard.writeText(msg):Promise.reject()).then(()=>toast('Message copied. Paste it in Google Voice.')).catch(()=>{$('t_msg').select();toast('Copy the message, then paste it in Google Voice.')})}}
-  $('save').onclick=async()=>{const b=$('save');b.disabled=true;svcAdd();
+  $('save').onclick=async()=>{let bd;try{bd=svcAdd()}catch(e){toast(e.message,true);return}const b=$('save');b.disabled=true;
     const f={customer:$('e_customer').value.trim(),contact:$('e_contact').value.trim(),email:$('e_email').value.trim(),glove:$('e_glove').value.trim(),service:$('e_service').value.trim(),price:$('e_price').value.trim(),payment:$('e_payment').value,paid:$('e_paid').checked,notes:$('e_notes').value,delivery:$('e_delivery').value,shipTo:$('e_shipTo').value.trim(),tracking:$('e_tracking').value.trim(),turnaround:$('e_turnaround').value.trim()};
+    if(bd!==undefined)f.breakdown=bd;
     f.shipping=f.delivery==='Mail-in'?$('e_shipping').value.trim():'';
     if(DATA.hasRush)f.rush=f.delivery==='Mail-in'?'':$('e_rush').value.trim();
     try{toast(await call('adminSaveOrder',o.row,o.order,f));await load(true)}catch(e){toast(e.message,true)}b.disabled=false};
@@ -388,7 +418,7 @@ function askStatus(o,s){
   const noMail=idx(s)===0||idx(s)===2,first=String(o.customer).split(' ')[0];
   const isQuote=idx(s)===1,noPrice=o.price===''||o.price==null||!Number(o.price);
   if(isQuote&&noPrice){toast('Add a price below and tap Save changes, then set it to “'+s+'”.',true);return}
-  $('mText').textContent=noMail?'There is no email for this status.':isQuote?'This emails '+first+' a quote for '+money(total(o))+(feeOf(o)?' (including the 3% fee)':'')+', the same as changing it in the sheet.':'This sends '+first+' the “'+s+'” email, the same as changing it in the sheet.';
+  $('mText').textContent=noMail?'There is no email for this status.':isQuote?'This emails '+first+' a quote for '+money(total(o))+(feeOf(o)?' (including the 3% fee)':'')+', the same as changing it in the sheet.'+(DATA.hasBreakdown&&!bdOf(o).length&&svcSplit(o.service).length>1?' It will show one combined repair price. To list each service, cancel, add the service prices and save.':''):'This sends '+first+' the “'+s+'” email, the same as changing it in the sheet.';
   $('mEmailWrap').hidden=noMail;$('mEmail').checked=true;
   $('modal').classList.add('on');
   $('mNo').onclick=()=>$('modal').classList.remove('on');
@@ -409,8 +439,9 @@ function newOrder(){
   <div class="row"><button class="btn blue" id="add">Add order</button></div>`;
   const svcAdd=svcBind();
   $('close').onclick=closeDrawer;
-  $('add').onclick=async()=>{const b=$('add');b.disabled=true;svcAdd();
+  $('add').onclick=async()=>{let bd;try{bd=svcAdd()}catch(e){toast(e.message,true);return}const b=$('add');b.disabled=true;
     const f={customer:$('e_customer').value.trim(),contact:$('e_contact').value.trim(),email:$('e_email').value.trim(),glove:$('e_glove').value.trim(),service:$('e_service').value.trim(),price:$('e_price').value.trim(),payment:$('e_payment').value,status:$('e_status').value,notes:$('e_notes').value};
+    if(bd!==undefined)f.breakdown=bd;
     if(DATA.hasRush)f.rush=$('e_rush').value.trim();
     try{toast(await call('adminAddOrder',f));closeDrawer();await load()}catch(e){toast(e.message,true)}b.disabled=false};
   $('veil').classList.add('on');$('drawer').classList.add('on');
