@@ -20,7 +20,7 @@ header{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid v
 header h1{font-size:20px;margin-right:auto;display:flex;align-items:center;gap:10px;white-space:nowrap}header h1 img{width:38px;height:38px;flex:none}header h1 span{font-family:Inter;font-weight:500;font-stretch:100%;color:var(--mute);font-size:15px}
 .btn.red{border-color:#c62828;color:#c62828}.btn.red:hover{background:#c62828;color:#fff}
 #mYes.danger{background:#c62828;border-color:#c62828}#mYes.danger:hover{background:#8e1b1b;border-color:#8e1b1b}
-.btn.ic{display:inline-flex;align-items:center;gap:6px}.btn.ic svg{width:18px;height:18px;flex:none}
+.btn.ic{display:inline-flex;align-items:center;gap:6px}.btn.ic svg{width:18px;height:18px;flex:none}.home{color:#000;text-decoration:none}
 @media(max-width:600px){header{gap:8px;padding:10px 14px}header h1 b{display:none}header h1 span{font-family:Archivo,Inter,sans-serif;font-stretch:112%;font-weight:800;color:var(--ink);font-size:20px}
   .btn .lbl{display:none}.btn.ic{width:42px;height:42px;min-height:42px;padding:0;justify-content:center}#newBtn{min-height:42px;padding:0 14px}
   .chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -14px;padding:0 14px}.chips::-webkit-scrollbar{display:none}.chip{flex:none}
@@ -118,6 +118,7 @@ body:not(.unlocked) header,body:not(.unlocked) main{visibility:hidden}
 </form></div>
 <header>
   <h1><img src="../img/logo-black.png" alt=""><b>AT Glove Repair</b> <span>Admin</span></h1>
+  <a class="btn ic home" href="../" aria-label="Home page" title="Go to the home page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5M5.5 9.8V20h13V9.8M10 20v-6h4v6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="lbl">Home page</span></a>
   <button class="btn ic" id="refresh" aria-label="Refresh" title="Refresh"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="lbl">Refresh</span></button>
   <button class="btn ic" id="logout" aria-label="Lock" title="Lock"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2.2"/></svg><span class="lbl">Lock</span></button>
   <button class="btn blue" id="newBtn">+ New<span class="lbl">&nbsp;order</span></button>
