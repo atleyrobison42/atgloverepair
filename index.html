@@ -661,7 +661,7 @@ const showOrder=(o,demo)=>{
     <ol class="track">${STEPS.map((t,i)=>`<li class="${i<k?'done':i===k?'now':''}">${esc(lbl(i))}</li>`).join('')}</ol>
     ${mail&&o.tracking&&k>=3?`<p class="cur">Tracking: <a href="https://tools.usps.com/go/TrackConfirmAction?tLabels=${encodeURIComponent(o.tracking)}" target="_blank" rel="noopener" style="color:var(--seamInk)">${esc(o.tracking)}</a></p>`:''}
     <div class="tot">
-      <span>${esc(o.service||'Service')}</span><span class="r">${o.price!==''&&o.price!=null?esc(money(o.price)):'Quote pending'}</span>
+      ${Array.isArray(o.lines)&&o.lines.length?o.lines.map(l=>`<span>${esc(l.name)}</span><span class="r">${Number(l.price)?esc(money(l.price)):'Included'}</span>`).join(''):`<span>${esc(o.service||'Service')}</span><span class="r">${o.price!==''&&o.price!=null?esc(money(o.price)):'Quote pending'}</span>`}
       ${Number(o.rush)?`<span>Rush fee</span><span class="r">${esc(money(o.rush))}</span>`:''}
       ${ship&&Number(o.price)?`<span>Return shipping</span><span class="r">${esc(money(ship))}</span>`:''}
       ${tot&&cardTot>tot?`<span>Processing fee (3%)</span><span class="r">${esc(money(cardTot-tot))}</span>`:''}
