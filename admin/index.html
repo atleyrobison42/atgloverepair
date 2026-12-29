@@ -155,7 +155,7 @@ const esc=t=>String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;'
 const PAY=['','venmo','cash','card','zelle','apple cash'];
 const DECLINED='Declined'; // goes in the sheet's Status column; index 5, kept out of the 5 normal steps
 const SERVICES=['Full Restoration','Gamer Refresh','Lace Repair','Thumb & Pinky Loops','Leather Repair & Dye Work','Break-In','Not sure yet'];
-const STD_PRICE={'full restoration':79,'gamer refresh':35,'lace repair':20,'thumb & pinky loops':30,'break-in':40}; // starting prices from the website, used by the Fill button
+const STD_PRICE={'full restoration':85,'gamer refresh':35,'lace repair':20,'thumb & pinky loops':30,'break-in':40}; // starting prices from the website, used by the Fill button
 const STATUSES=['Request received','Quote sent','In progress','Ready for pickup','Complete'];
 let DATA={orders:[],statuses:STATUSES,hasRush:false,fee:.03},filter='active',dlv='',q='',cur=null;
 const money=n=>n===''||n==null||isNaN(n)?'—':'$'+Number(n).toFixed(2).replace(/\.00$/,'');

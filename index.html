@@ -200,7 +200,7 @@ a{color:inherit}.btn{display:inline-flex;align-items:center;justify-content:cent
   <h2>Services</h2>
   <p class="lede">I handle everything from one snapped lace to a glove that's been in the garage since little league.</p>
   <div class="svc">
-    <a href="#request" data-svc="Full Restoration" class="main"><span class="tag">Most popular</span><span class="cost">$79+</span><h3>Full Restoration</h3><p>Everything in a Gamer Refresh plus a complete relace.</p><ul><li>Old laces cut out</li><li>Deep clean and condition</li><li>Full relace in your color</li></ul></a>
+    <a href="#request" data-svc="Full Restoration" class="main"><span class="tag">Most popular</span><span class="cost">$85+</span><h3>Full Restoration</h3><p>Everything in a Gamer Refresh plus a complete relace.</p><ul><li>Old laces cut out</li><li>Deep clean and condition</li><li>Full relace in your color</li></ul></a>
     <a href="#request" data-svc="Gamer Refresh"><span class="cost">$35+</span><h3>Gamer Refresh</h3><p>A quick touch-up before opening day.</p><ul><li>Deep clean</li><li>Condition the leather</li><li>Tighten up the laces</li></ul></a>
     <a href="#request" data-svc="Lace Repair"><span class="cost">$20+</span><h3>Lace Repair</h3><p>One broken lace? I'll swap it out. Heel, web, fingers, palm.</p></a>
     <a href="#request" data-svc="Thumb &amp; Pinky Loops"><span class="cost">$30 for one · $40 both</span><h3>Thumb &amp; Pinky Loops</h3><p>Worn-out or torn finger loops replaced.</p></a>
@@ -645,7 +645,7 @@ const REVIEW_URL='https://search.google.com/local/writereview?placeid=ChIJiWUjP6
 const STEPS=['Request received','Quote sent','In progress','Ready for pickup','Complete'];
 const stepOf=st=>{st=String(st||'').toLowerCase();if(/request|new/.test(st))return 0;if(/pick(ed)? ?up|complete|done/.test(st)&&!/ready/.test(st))return 4;if(/ready/.test(st))return 3;if(/progress|clean|lac|condition|dye|repair|work/.test(st))return 2;if(/quote|drop|receiv|in shop|checked in/.test(st))return 1;return 0};
 const money=n=>isNaN(n)||n===''?'':'$'+Number(n).toFixed(2).replace(/\.00$/,'');
-const DEMO={order:'12345',email:'demo@example.com',customer:'Sample Customer',glove:'Wilson A2000 11.5" I-web',service:'Full Restoration',status:'In progress',price:79,rush:0,paid:false};
+const DEMO={order:'12345',email:'demo@example.com',customer:'Sample Customer',glove:'Wilson A2000 11.5" I-web',service:'Full Restoration',status:'In progress',price:85,rush:0,paid:false};
 const route=()=>{const om=location.hash==='#my-order';document.body.classList.toggle('ordermode',om);if(om){window.scrollTo(0,0);setTimeout(()=>$('onum').focus(),50)}else if(location.hash){const t=document.getElementById(location.hash.slice(1));if(t)t.scrollIntoView()}};
 addEventListener('hashchange',route);route();
 const showOrder=(o,demo)=>{
