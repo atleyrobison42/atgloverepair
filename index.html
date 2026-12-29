@@ -73,8 +73,8 @@ a{color:inherit}.btn{display:inline-flex;align-items:center;justify-content:cent
 .top nav a{text-decoration:none;padding:0 14px;min-height:40px;display:inline-flex;align-items:center;border-radius:999px;font-size:15px;color:#000;white-space:nowrap}.top nav a:hover{background:#f0f0f0}
 .top nav a.mo{border:1.5px solid #000;font-weight:600}.top nav a.mo:hover{background:#000;color:#fff}
 .top nav a.cta{background:var(--seam);color:#fff;font-weight:600;border:1.5px solid var(--seam)}.top nav a.cta:hover{background:var(--navy);border-color:var(--navy)}
-@media(max-width:980px){.top nav a:not(.cta):not(.mo){display:none}}
-.mtog{display:none;flex:none;width:42px;height:42px;border-radius:50%;border:1.5px solid var(--ink);background:transparent;cursor:pointer;padding:0;flex-direction:column;align-items:center;justify-content:center;gap:4px;transition:background .15s}
+.mtog{display:flex;flex:none;height:43px;border-radius:999px;border:1.5px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer;padding:0 16px;align-items:center;justify-content:center;gap:10px;font:600 15px Inter,system-ui,sans-serif;transition:background .15s;margin-left:-8px}
+.mtog i{display:flex;flex-direction:column;gap:4px}.mtog b{font-weight:600}
 .mtog span{display:block;width:18px;height:2px;border-radius:1px;background:var(--ink);transition:transform .2s,opacity .2s}
 .mtog:hover{background:#e8e2d7}
 .mtog[aria-expanded="true"] span:nth-child(1){transform:translateY(6px) rotate(45deg)}
@@ -84,16 +84,17 @@ a{color:inherit}.btn{display:inline-flex;align-items:center;justify-content:cent
 .mmenu[hidden]{display:none}
 .mmenu a{display:flex;align-items:center;min-height:52px;padding:0 4px;border-bottom:1px solid var(--line);text-decoration:none;color:var(--ink);font-weight:600;font-size:17px}
 .mmenu a:last-child{border-bottom:0}.mmenu a:hover{color:var(--seam)}
-@media(max-width:980px){.mtog{display:flex}}
-@media(min-width:981px){.mmenu{display:none!important}}
+.mmenu{max-height:calc(100vh - 84px);max-height:calc(100dvh - 84px);overflow-y:auto;overscroll-behavior:contain}
+@media(min-width:601px){.mmenu{left:auto;right:max(5vw,16px);top:calc(100% + 8px);width:300px;border:1px solid var(--line);border-radius:16px;padding:8px 18px}.mmenu a{min-height:46px;font-size:16px}}
+@media(max-width:600px){.mtog{width:42px;height:42px;padding:0;border-radius:50%;margin-left:-4px}.mtog b{display:none}.mmenu a{min-height:48px}}
 @media(max-width:600px){.top .brand span{display:none}.top .wrap{gap:10px;padding:8px 16px}.top .brand img{width:40px;height:40px}.top nav a{font-size:14px;padding:0 12px;min-height:38px}.top nav a.cta .lg{display:none}}
 @media(max-width:340px){.top nav a.mo{padding:0 10px}}
 </style>
 <header class="top"><div class="wrap">
   <a class="brand" href="#top"><img src="img/logo-black.png" alt="AT Glove Repair logo"><span>AT Glove Repair</span></a>
-  <nav><a href="#work">Work Gallery</a><a href="#services">Services</a><a href="#about">About</a><a href="#reviews">Reviews</a><a href="#my-order" class="mo">My Order</a><a class="cta" href="#request">Request<span class="lg">&nbsp;service</span></a></nav>
-  <button class="mtog" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="mmenu"><span></span><span></span><span></span></button>
-  <div class="mmenu" id="mmenu" hidden><a href="#work">Work Gallery</a><a href="#services">Services</a><a href="#about">About</a><a href="#reviews">Reviews</a><a href="#request">Request service</a><a href="#partners">Partners</a></div>
+  <nav><a href="#my-order" class="mo">My Order</a><a class="cta" href="#request">Request<span class="lg">&nbsp;service</span></a></nav>
+  <button class="mtog" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="mmenu"><i aria-hidden="true"><span></span><span></span><span></span></i><b>Menu</b></button>
+  <div class="mmenu" id="mmenu" hidden><a href="#videos">Instagram Videos</a><a href="#work">Work Gallery</a><a href="#services">Services</a><a href="#about">About</a><a href="#reviews">Reviews</a><a href="#request">Request Service</a><a href="#partners">Partners &amp; Sponsors</a><a href="#my-order">My Order</a><a href="/shop.html">Buy a Glove</a><a href="/bullpen.html">Bullpen Catcher for Hire</a><a href="/faq.html">FAQ</a></div>
 </div></header>
 
 <style>
@@ -140,7 +141,7 @@ a{color:inherit}.btn{display:inline-flex;align-items:center;justify-content:cent
       <span class="lbl">Follow along</span>
     </div>
   </div>
-  <div class="feed">
+  <div class="feed" id="videos">
     <h2>My latest on Instagram</h2>
     <div class="vids swipe" id="vids" aria-label="Latest Instagram videos, swipe for more"></div>
     <div class="sctl" data-for="vids"><button type="button" class="pv" aria-label="Previous">‹</button><button type="button" class="nx" aria-label="Next">›</button><span class="dots"></span></div>
